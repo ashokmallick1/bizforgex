@@ -83,6 +83,10 @@ export const Navbar = ({ onOpenConsultation }: NavbarProps) => {
           {/* Desktop Mega Nav Links */}
           <nav className="hidden lg:flex items-center space-x-7 text-sm font-semibold text-slate-700">
             <a href="#" className="text-[#027D9B] hover:text-[#0A1C37] transition-colors">Home</a>
+            <a href="#pan-india-compliance" className="hover:text-[#027D9B] transition-colors flex items-center space-x-1">
+              <span>All 28 States</span>
+              <span className="text-[10px] bg-blue-100 text-[#027D9B] px-1.5 py-0.5 rounded font-black">PAN-INDIA</span>
+            </a>
 
             {/* Startup Registration Dropdown */}
             <div className="relative group py-6 cursor-pointer">
