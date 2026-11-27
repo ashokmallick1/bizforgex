@@ -29,43 +29,44 @@ export const Navbar = ({ onOpenConsultation, onSelectState }: NavbarProps) => {
   return (
     <header className="sticky top-0 z-50 bg-white shadow-sm border-b border-slate-200 text-slate-800">
       {/* Top micro bar */}
-      <div className="bg-[#0A1C37] text-slate-300 text-xs py-2 px-4 sm:px-8 border-b border-slate-800">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
-          <div className="flex items-center space-x-4">
-            <span className="flex items-center space-x-1">
+      <div className="bg-[#0A1C37] text-slate-300 text-xs py-1.5 px-3 sm:px-8 border-b border-slate-800">
+        <div className="max-w-7xl mx-auto flex justify-between items-center gap-2">
+          <div className="flex items-center space-x-3 min-w-0">
+            <span className="flex items-center space-x-1 truncate">
               <span className="text-[#027D9B] font-bold">Bizforgex</span>
-              <span>— India's Trusted Legal & Compliance Platform</span>
+              <span className="hidden sm:inline">— India's Trusted Legal &amp; Compliance Platform</span>
             </span>
-            <span className="hidden md:inline text-slate-600">|</span>
-            <a href="mailto:support@bizforgex.com" className="hidden md:flex items-center space-x-1 hover:text-white transition-colors">
+            <span className="hidden lg:inline text-slate-600">|</span>
+            <a href="mailto:support@bizforgex.com" className="hidden lg:flex items-center space-x-1 hover:text-white transition-colors whitespace-nowrap">
               <Mail className="w-3.5 h-3.5 text-[#027D9B]" />
               <span>support@bizforgex.com</span>
             </a>
           </div>
 
-          <div className="flex items-center space-x-4">
-            <div className="flex items-center space-x-2 text-slate-300">
-              <a href="https://www.facebook.com/bizforzex" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="hover:text-blue-400 p-1 font-bold text-xs">
+          <div className="flex items-center space-x-2.5 sm:space-x-4 flex-shrink-0">
+            <div className="hidden xs:flex sm:flex items-center space-x-1.5 text-slate-300">
+              <a href="https://www.facebook.com/bizforzex" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="hover:text-blue-400 px-1 font-bold text-[11px] sm:text-xs">
                 FB
               </a>
               <span className="text-slate-600">·</span>
-              <a href="https://www.instagram.com/bizforgex" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="hover:text-pink-400 p-1 font-bold text-xs">
+              <a href="https://www.instagram.com/bizforgex" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="hover:text-pink-400 px-1 font-bold text-[11px] sm:text-xs">
                 IG
               </a>
               <span className="text-slate-600">·</span>
-              <a href="https://www.youtube.com/@bizforgex" target="_blank" rel="noopener noreferrer" aria-label="YouTube" className="hover:text-red-400 p-1 font-bold text-xs">
+              <a href="https://www.youtube.com/@bizforgex" target="_blank" rel="noopener noreferrer" aria-label="YouTube" className="hover:text-red-400 px-1 font-bold text-[11px] sm:text-xs">
                 YT
               </a>
             </div>
-            <span className="text-slate-600">|</span>
+            <span className="hidden sm:inline text-slate-600">|</span>
             <a
               href="https://wa.me/918920544114?text=Hi%20Bizforgex%20Team%2C%20I%20need%20assistance%20with%20company%20registration%20and%20compliance."
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center space-x-1 text-emerald-400 hover:text-emerald-300 font-semibold"
+              className="flex items-center space-x-1 text-emerald-400 hover:text-emerald-300 font-semibold whitespace-nowrap text-[11px] sm:text-xs"
             >
-              <MessageSquare className="w-3.5 h-3.5" />
-              <span>WhatsApp: +91 89205 44114</span>
+              <MessageSquare className="w-3.5 h-3.5 flex-shrink-0" />
+              <span className="hidden sm:inline">WhatsApp: +91 89205 44114</span>
+              <span className="sm:hidden">+91 89205 44114</span>
             </a>
           </div>
         </div>
@@ -78,7 +79,7 @@ export const Navbar = ({ onOpenConsultation, onSelectState }: NavbarProps) => {
           {/* Brand Logo */}
           <button
             type="button"
-            className="flex items-center space-x-2.5 sm:space-x-3 cursor-pointer text-left min-w-0"
+            className="flex items-center space-x-2.5 sm:space-x-3 cursor-pointer text-left min-w-0 lg:flex-shrink-0"
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           >
             <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-[#0A1C37] via-[#027D9B] to-sky-500 flex items-center justify-center text-white font-black text-lg sm:text-xl shadow-md flex-shrink-0">
@@ -93,11 +94,11 @@ export const Navbar = ({ onOpenConsultation, onSelectState }: NavbarProps) => {
           </button>
 
           {/* Desktop Mega Nav Links */}
-          <nav className="hidden lg:flex items-center space-x-6 text-sm font-semibold text-slate-700">
+          <nav className="hidden lg:flex items-center space-x-5 xl:space-x-6 text-[13px] font-semibold text-slate-700 whitespace-nowrap">
             <a href="#" className="text-[#027D9B] hover:text-[#0A1C37] transition-colors">Home</a>
-            <a href="#pan-india-compliance" className="hover:text-[#027D9B] transition-colors flex items-center space-x-1">
+            <a href="#pan-india-compliance" className="hover:text-[#027D9B] transition-colors flex items-center space-x-1.5">
               <span>All 28 States</span>
-              <span className="text-[10px] bg-blue-100 text-[#027D9B] px-1.5 py-0.5 rounded font-black">PAN-INDIA</span>
+              <span className="text-[9px] bg-blue-100 text-[#027D9B] px-1.5 py-0.5 rounded font-black">PAN-INDIA</span>
             </a>
 
             {/* Startup Registration Dropdown */}
@@ -105,10 +106,10 @@ export const Navbar = ({ onOpenConsultation, onSelectState }: NavbarProps) => {
               <button
                 type="button"
                 aria-haspopup="true"
-                className="flex items-center space-x-1 group-hover:text-[#027D9B] focus:text-[#027D9B] transition-colors cursor-pointer"
+                className="flex items-center space-x-1 group-hover:text-[#027D9B] focus:text-[#027D9B] transition-colors cursor-pointer whitespace-nowrap"
               >
-                <span>Startup Registration</span>
-                <ChevronDown className="w-4 h-4 text-slate-400 group-hover:text-[#027D9B]" />
+                <span>Business Setup</span>
+                <ChevronDown className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#027D9B]" />
               </button>
               <div className="absolute top-full left-0 w-64 bg-white border border-slate-200 shadow-xl rounded-xl py-2 hidden group-hover:block group-focus-within:block animate-fade-in z-50">
                 <div className="px-3 py-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider">Business Registration</div>
@@ -130,10 +131,10 @@ export const Navbar = ({ onOpenConsultation, onSelectState }: NavbarProps) => {
               <button
                 type="button"
                 aria-haspopup="true"
-                className="flex items-center space-x-1 group-hover:text-[#027D9B] focus:text-[#027D9B] transition-colors cursor-pointer"
+                className="flex items-center space-x-1 group-hover:text-[#027D9B] focus:text-[#027D9B] transition-colors cursor-pointer whitespace-nowrap"
               >
-                <span>Licenses & Compliance</span>
-                <ChevronDown className="w-4 h-4 text-slate-400 group-hover:text-[#027D9B]" />
+                <span>Licenses &amp; Electrical</span>
+                <ChevronDown className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#027D9B]" />
               </button>
               <div className="absolute top-full left-0 w-72 bg-white border border-slate-200 shadow-xl rounded-xl py-2 hidden group-hover:block group-focus-within:block animate-fade-in z-50">
                 <div className="px-3 py-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider">Electrical Contractor Desks</div>

@@ -216,13 +216,13 @@ export const PanIndiaStateExplorer = ({
           </div>
 
           {/* Category Tabs */}
-          <div className="flex overflow-x-auto space-x-2 pb-4 scrollbar-none mb-8 justify-start sm:justify-center">
+          <div className="flex flex-wrap justify-center gap-2 pb-2 mb-6">
             {PAN_INDIA_SERVICES_MATRIX.map((cat, idx) => (
               <button
                 key={idx}
                 type="button"
                 onClick={() => setActiveCategory(idx)}
-                className={`px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+                className={`px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   activeCategory === idx
                     ? 'bg-[#0A1C37] text-white shadow-md'
                     : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'

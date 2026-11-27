@@ -192,15 +192,16 @@ export function App() {
       />
 
       {/* Floating Instant WhatsApp Button */}
-      <div className="fixed bottom-6 right-6 z-40">
+      <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40">
         <a
           href={`https://wa.me/918920544114?text=${encodeURIComponent(`Hi Bizforgex, I need assistance with company registration and compliance in ${activeState.name}.`)}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center space-x-2 bg-emerald-600 hover:bg-emerald-500 text-white px-5 py-3 rounded-full shadow-2xl shadow-emerald-600/50 transition-all hover:scale-105"
+          aria-label="Chat on WhatsApp"
+          className="flex items-center justify-center sm:space-x-2 bg-emerald-600 hover:bg-emerald-500 text-white w-12 h-12 sm:w-auto sm:h-auto sm:px-5 sm:py-3 rounded-full shadow-2xl shadow-emerald-600/50 transition-all hover:scale-105"
         >
           <MessageSquare className="w-5 h-5" />
-          <span className="text-xs font-bold">Chat on WhatsApp</span>
+          <span className="hidden sm:inline text-xs font-bold">Chat on WhatsApp</span>
         </a>
       </div>
 
