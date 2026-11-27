@@ -148,6 +148,23 @@ for (const st of states) {
   sitemapUrls.push({ loc: elecUrl, priority, changefreq: 'weekly' });
 }
 
+// Pre-render Employee Training Academy portal (/academy/)
+const academyDir = path.join(DIST_DIR, 'academy');
+fs.mkdirSync(academyDir, { recursive: true });
+const academyUrl = `${SITE_URL}/academy`;
+const academyHtml = buildRouteHtml(baseHtml, {
+  title: 'Bizforgex Employee Training Academy & Compliance Portal Simulators (80h)',
+  description: 'Internal 10-Day Operations Bootcamp (3h Theory + 5h Hands-On Simulators daily) covering MCA SPICe+, LLP Form 3, Odisha ELBO & West Bengal Electrical Licenses, GST REG-01, Trademark, ISO (9001/14001/27001/45001), BIS, FSSAI & ROC.',
+  keywords: 'bizforgex training academy, compliance training simulators, mca v3 training, electrical contractor license sop, iso 9001 audit training',
+  canonicalUrl: academyUrl,
+  heading: 'Bizforgex Compliance Training Center & Interactive Simulators',
+  subheading: '10-Day Operations Academy for new joinees: 3 hours theory + 5 hours hands-on dummy portal simulators every day.',
+  extraJsonLd: null,
+  fallbackHtml: '<p>Employee Access Gate &amp; 10-Day Interactive Operations Bootcamp.</p>'
+});
+fs.writeFileSync(path.join(academyDir, 'index.html'), academyHtml, 'utf8');
+sitemapUrls.push({ loc: academyUrl, priority: '0.7', changefreq: 'weekly' });
+
 // Generate comprehensive sitemap.xml directly into dist/
 const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

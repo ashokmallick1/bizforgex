@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { PremiumPlatform } from './components/PremiumPlatform';
@@ -11,6 +11,10 @@ import { WhyUs } from './components/WhyUs';
 import { FAQ } from './components/FAQ';
 import { Footer } from './components/Footer';
 import { ConsultationModal } from './components/ConsultationModal';
+
+const TrainingAcademy = lazy(() =>
+  import('./components/academy/TrainingAcademy').then((m) => ({ default: m.TrainingAcademy }))
+);
 import { LegalPolicyModal } from './components/LegalPolicyModal';
 import type { LegalPolicyType } from './components/LegalPolicyModal';
 import { SERVICES } from './data/servicesData';
@@ -45,7 +49,13 @@ function resolveInitialStateFromLocation(): string {
   return 'OD';
 }
 
+function resolveIsAcademyRoute(): boolean {
+  if (typeof window === 'undefined') return false;
+  return window.location.pathname.toLowerCase().startsWith('/academy');
+}
+
 export function App() {
+  const [isAcademyMode, setIsAcademyMode] = useState<boolean>(resolveIsAcademyRoute);
   const [activeStateCode, setActiveStateCode] = useState<string>(resolveInitialStateFromLocation);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalKey, setModalKey] = useState(0);
@@ -59,6 +69,7 @@ export function App() {
   // Sync browser Back/Forward navigation
   useEffect(() => {
     const handlePopState = () => {
+      setIsAcademyMode(resolveIsAcademyRoute());
       setActiveStateCode(resolveInitialStateFromLocation());
     };
     window.addEventListener('popstate', handlePopState);
@@ -75,12 +86,27 @@ export function App() {
     }
   }, []);
 
+  const handleOpenAcademy = () => {
+    setIsAcademyMode(true);
+    window.history.pushState({}, '', '/academy');
+    document.title = 'Bizforgex Employee Training Academy & Compliance Simulators (80h Lab)';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleExitAcademy = () => {
+    setIsAcademyMode(false);
+    window.history.pushState({}, '', '/');
+    document.title = 'Bizforgex | Pan-India Company Registration, Electrical Licenses & Corporate Compliance';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleStateChange = (
     code: string,
     routeBase: 'states' | 'electrical-contractor-license' = 'states'
   ) => {
     const target = ALL_INDIAN_STATES.find((s) => s.code === code);
     if (!target) return;
+    setIsAcademyMode(false);
     setActiveStateCode(target.code);
 
     const newPath = `/${routeBase}/${target.slug}`;
@@ -125,70 +151,88 @@ export function App() {
       <Navbar
         onOpenConsultation={(svc) => handleOpenConsultation(svc)}
         onSelectState={(code) => handleStateChange(code, 'electrical-contractor-license')}
+        onOpenAcademy={handleOpenAcademy}
+        onGoHome={handleExitAcademy}
+        isAcademyActive={isAcademyMode}
       />
 
-      <main className="flex-grow">
-        <Hero
-          activeState={activeState}
-          onQuickApply={(serviceId, phone) => handleOpenConsultation(serviceId, phone)}
-        />
+      {isAcademyMode ? (
+        <main className="flex-grow">
+          <Suspense
+            fallback={
+              <div className="min-h-[60vh] flex items-center justify-center bg-slate-900 text-sky-300 text-sm font-bold">
+                Loading Bizforgex Training Academy &amp; Simulators...
+              </div>
+            }
+          >
+            <TrainingAcademy onExitAcademy={handleExitAcademy} />
+          </Suspense>
+        </main>
+      ) : (
+        <main className="flex-grow">
+          <Hero
+            activeState={activeState}
+            onQuickApply={(serviceId, phone) => handleOpenConsultation(serviceId, phone)}
+          />
 
-        {/* Smooth Marquee Strip */}
-        <div className="bg-[#0A1C37] text-white py-3 overflow-hidden border-y border-slate-800">
-          <div className="flex w-max animate-marquee space-x-8 text-xs uppercase tracking-widest font-semibold">
-            <span className="flex items-center space-x-2">★ <span>Certification & Licensing</span></span>
-            <span className="flex items-center space-x-2">★ <span>Electrical Contractor License (All States)</span></span>
-            <span className="flex items-center space-x-2">★ <span>Trademark & IP</span></span>
-            <span className="flex items-center space-x-2">★ <span>Startup India</span></span>
-            <span className="flex items-center space-x-2">★ <span>Income Tax & GST</span></span>
-            <span className="flex items-center space-x-2">★ <span>ROC Annual Compliance</span></span>
-            <span className="flex items-center space-x-2">★ <span>FSSAI & BIS Approvals</span></span>
-            <span className="flex items-center space-x-2">★ <span>Certification & Licensing</span></span>
-            <span className="flex items-center space-x-2">★ <span>Electrical Contractor License (All States)</span></span>
-            <span className="flex items-center space-x-2">★ <span>Trademark & IP</span></span>
-            <span className="flex items-center space-x-2">★ <span>Startup India</span></span>
-            <span className="flex items-center space-x-2">★ <span>Income Tax & GST</span></span>
-            <span className="flex items-center space-x-2">★ <span>ROC Annual Compliance</span></span>
-            <span className="flex items-center space-x-2">★ <span>FSSAI & BIS Approvals</span></span>
+          {/* Smooth Marquee Strip */}
+          <div className="bg-[#0A1C37] text-white py-3 overflow-hidden border-y border-slate-800">
+            <div className="flex w-max animate-marquee space-x-8 text-xs uppercase tracking-widest font-semibold">
+              <span className="flex items-center space-x-2">★ <span>Certification &amp; Licensing</span></span>
+              <span className="flex items-center space-x-2">★ <span>Electrical Contractor License (All States)</span></span>
+              <span className="flex items-center space-x-2">★ <span>Trademark &amp; IP</span></span>
+              <span className="flex items-center space-x-2">★ <span>Startup India</span></span>
+              <span className="flex items-center space-x-2">★ <span>Income Tax &amp; GST</span></span>
+              <span className="flex items-center space-x-2">★ <span>ROC Annual Compliance</span></span>
+              <span className="flex items-center space-x-2">★ <span>FSSAI &amp; BIS Approvals</span></span>
+              <span className="flex items-center space-x-2">★ <span>Certification &amp; Licensing</span></span>
+              <span className="flex items-center space-x-2">★ <span>Electrical Contractor License (All States)</span></span>
+              <span className="flex items-center space-x-2">★ <span>Trademark &amp; IP</span></span>
+              <span className="flex items-center space-x-2">★ <span>Startup India</span></span>
+              <span className="flex items-center space-x-2">★ <span>Income Tax &amp; GST</span></span>
+              <span className="flex items-center space-x-2">★ <span>ROC Annual Compliance</span></span>
+              <span className="flex items-center space-x-2">★ <span>FSSAI &amp; BIS Approvals</span></span>
+            </div>
           </div>
-        </div>
 
-        <PremiumPlatform onOpenConsultation={() => handleOpenConsultation()} />
+          <PremiumPlatform onOpenConsultation={() => handleOpenConsultation()} />
 
-        <ServicesTabs
-          onSelectServiceModal={handleSelectServiceModal}
-          onOpenConsultation={(svc) => handleOpenConsultation(svc)}
-        />
+          <ServicesTabs
+            onSelectServiceModal={handleSelectServiceModal}
+            onOpenConsultation={(svc) => handleOpenConsultation(svc)}
+          />
 
-        <PanIndiaStateExplorer
-          activeStateCode={activeStateCode}
-          onStateChange={handleStateChange}
-          onOpenConsultation={(svc) => handleOpenConsultation(svc)}
-        />
+          <PanIndiaStateExplorer
+            activeStateCode={activeStateCode}
+            onStateChange={handleStateChange}
+            onOpenConsultation={(svc) => handleOpenConsultation(svc)}
+          />
 
-        <ElectricalLicenseOdisha
-          activeStateCode={activeStateCode}
-          onStateChange={handleStateChange}
-          onOpenConsultation={(svc) => handleOpenConsultation(svc)}
-        />
+          <ElectricalLicenseOdisha
+            activeStateCode={activeStateCode}
+            onStateChange={handleStateChange}
+            onOpenConsultation={(svc) => handleOpenConsultation(svc)}
+          />
 
-        <CostEstimator
-          activeStateCode={activeStateCode}
-          onStateChange={(code) => handleStateChange(code, 'states')}
-          onOpenConsultation={(svc) => handleOpenConsultation(svc)}
-        />
+          <CostEstimator
+            activeStateCode={activeStateCode}
+            onStateChange={(code) => handleStateChange(code, 'states')}
+            onOpenConsultation={(svc) => handleOpenConsultation(svc)}
+          />
 
-        <Process onOpenConsultation={() => handleOpenConsultation()} />
+          <Process onOpenConsultation={() => handleOpenConsultation()} />
 
-        <WhyUs />
+          <WhyUs />
 
-        <FAQ />
-      </main>
+          <FAQ />
+        </main>
+      )}
 
       <Footer
         onOpenConsultation={(svc) => handleOpenConsultation(svc)}
         onOpenPolicy={(policy) => setActivePolicy(policy)}
         onSelectState={(code) => handleStateChange(code, 'electrical-contractor-license')}
+        onOpenAcademy={handleOpenAcademy}
       />
 
       {/* Floating Instant WhatsApp Button */}

@@ -5,11 +5,12 @@ interface FooterProps {
   onOpenConsultation: (service?: string) => void;
   onOpenPolicy: (policy: Exclude<LegalPolicyType, null>) => void;
   onSelectState: (code: string) => void;
+  onOpenAcademy: () => void;
 }
 
 const COPYRIGHT_YEAR = new Date().getFullYear();
 
-export const Footer = ({ onOpenConsultation, onOpenPolicy, onSelectState }: FooterProps) => {
+export const Footer = ({ onOpenConsultation, onOpenPolicy, onSelectState, onOpenAcademy }: FooterProps) => {
   return (
     <footer className="bg-[#0A1C37] text-slate-300 text-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
@@ -119,6 +120,18 @@ export const Footer = ({ onOpenConsultation, onOpenPolicy, onSelectState }: Foot
               <li><a href="#pan-india-compliance" className="hover:text-white transition-colors">Pan-India State Directory</a></li>
               <li><a href="#cost-estimator" className="hover:text-white transition-colors">Fee & Stamp Duty Calculator</a></li>
               <li><a href="#faq" className="hover:text-white transition-colors">FAQs</a></li>
+              <li>
+                <a
+                  href="/academy"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onOpenAcademy();
+                  }}
+                  className="text-amber-300 hover:text-white font-semibold transition-colors"
+                >
+                  Employee Training Center (Simulators)
+                </a>
+              </li>
               <li><button type="button" onClick={() => onOpenConsultation()} className="hover:text-white transition-colors cursor-pointer">Contact Us</button></li>
               <li><button type="button" onClick={() => onOpenPolicy('privacy')} className="hover:text-white transition-colors cursor-pointer">Privacy Policy</button></li>
               <li><button type="button" onClick={() => onOpenPolicy('terms')} className="hover:text-white transition-colors cursor-pointer">Terms & Conditions</button></li>

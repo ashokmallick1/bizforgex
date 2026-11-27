@@ -4,9 +4,18 @@ import { Mail, MessageSquare, ChevronDown, Menu, X } from 'lucide-react';
 interface NavbarProps {
   onOpenConsultation: (service?: string) => void;
   onSelectState: (code: string) => void;
+  onOpenAcademy: () => void;
+  onGoHome: () => void;
+  isAcademyActive?: boolean;
 }
 
-export const Navbar = ({ onOpenConsultation, onSelectState }: NavbarProps) => {
+export const Navbar = ({
+  onOpenConsultation,
+  onSelectState,
+  onOpenAcademy,
+  onGoHome,
+  isAcademyActive = false
+}: NavbarProps) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
 
@@ -94,9 +103,22 @@ export const Navbar = ({ onOpenConsultation, onSelectState }: NavbarProps) => {
           </button>
 
           {/* Desktop Mega Nav Links */}
-          <nav className="hidden lg:flex items-center space-x-5 xl:space-x-6 text-[13px] font-semibold text-slate-700 whitespace-nowrap">
-            <a href="#" className="text-[#027D9B] hover:text-[#0A1C37] transition-colors">Home</a>
-            <a href="#pan-india-compliance" className="hover:text-[#027D9B] transition-colors flex items-center space-x-1.5">
+          <nav className="hidden lg:flex items-center space-x-4 xl:space-x-5 text-[13px] font-semibold text-slate-700 whitespace-nowrap">
+            <a
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
+                onGoHome();
+              }}
+              className={`hover:text-[#0A1C37] transition-colors ${!isAcademyActive ? 'text-[#027D9B]' : ''}`}
+            >
+              Home
+            </a>
+            <a
+              href="#pan-india-compliance"
+              onClick={() => { if (isAcademyActive) onGoHome(); }}
+              className="hover:text-[#027D9B] transition-colors flex items-center space-x-1"
+            >
               <span>All 28 States</span>
               <span className="text-[9px] bg-blue-100 text-[#027D9B] px-1.5 py-0.5 rounded font-black">PAN-INDIA</span>
             </a>
@@ -133,7 +155,7 @@ export const Navbar = ({ onOpenConsultation, onSelectState }: NavbarProps) => {
                 aria-haspopup="true"
                 className="flex items-center space-x-1 group-hover:text-[#027D9B] focus:text-[#027D9B] transition-colors cursor-pointer whitespace-nowrap"
               >
-                <span>Licenses &amp; Electrical</span>
+                <span>Licenses</span>
                 <ChevronDown className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#027D9B]" />
               </button>
               <div className="absolute top-full left-0 w-72 bg-white border border-slate-200 shadow-xl rounded-xl py-2 hidden group-hover:block group-focus-within:block animate-fade-in z-50">
@@ -192,6 +214,22 @@ export const Navbar = ({ onOpenConsultation, onSelectState }: NavbarProps) => {
                 <button type="button" onClick={() => onOpenConsultation('ROC Annual Compliance')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">ROC Annual Compliance</button>
               </div>
             </div>
+
+            <a
+              href="/academy"
+              onClick={(e) => {
+                e.preventDefault();
+                onOpenAcademy();
+              }}
+              className={`px-2.5 py-1.5 rounded-lg border transition-colors flex items-center space-x-1 ${
+                isAcademyActive
+                  ? 'bg-[#0A1C37] text-white border-[#0A1C37]'
+                  : 'bg-amber-50 text-amber-900 border-amber-200 hover:bg-amber-100'
+              }`}
+            >
+              <span>Academy</span>
+              <span className="text-[9px] bg-amber-500 text-white px-1 py-0.2 rounded font-black">LAB</span>
+            </a>
           </nav>
 
           {/* Header Action CTA & Mobile Trigger */}
@@ -225,8 +263,23 @@ export const Navbar = ({ onOpenConsultation, onSelectState }: NavbarProps) => {
       {mobileMenuOpen && (
         <div className="lg:hidden bg-white border-b border-slate-200 px-5 pt-3 pb-6 space-y-3 shadow-xl max-h-[80vh] overflow-y-auto">
           <a
+            href="/academy"
+            onClick={(e) => {
+              e.preventDefault();
+              setMobileMenuOpen(false);
+              onOpenAcademy();
+            }}
+            className="flex items-center justify-between py-2 text-sm font-bold text-amber-800 bg-amber-50 px-3 rounded-xl border border-amber-200"
+          >
+            <span>Employee Training Academy</span>
+            <span className="text-[10px] bg-amber-500 text-white px-2 py-0.5 rounded font-black">SIMULATORS</span>
+          </a>
+          <a
             href="#pan-india-compliance"
-            onClick={() => setMobileMenuOpen(false)}
+            onClick={() => {
+              setMobileMenuOpen(false);
+              if (isAcademyActive) onGoHome();
+            }}
             className="flex items-center justify-between py-2 text-sm font-bold text-[#027D9B]"
           >
             <span>All 28 States & 8 UTs Hub</span>

@@ -1,0 +1,621 @@
+import { useState } from 'react';
+import {
+  GraduationCap,
+  Lock,
+  Unlock,
+  Clock,
+  BookOpen,
+  Terminal,
+  PlayCircle,
+  ExternalLink,
+  CheckCircle2,
+  AlertTriangle,
+  Award,
+  FileCheck2,
+  ArrowLeft,
+  ShieldCheck,
+  Download
+} from 'lucide-react';
+import { ACADEMY_MODULES, ISO_STANDARDS_MATRIX } from '../../data/academyData';
+import { TrainingSimulators } from './TrainingSimulators';
+
+interface TrainingAcademyProps {
+  onExitAcademy: () => void;
+}
+
+const STORAGE_PROGRESS_KEY = 'bizforgex_academy_passed_days';
+const STORAGE_EMPLOYEE_KEY = 'bizforgex_academy_employee_id';
+
+function loadPassedDays(): number[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_PROGRESS_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function loadEmployeeId(): string {
+  try {
+    return localStorage.getItem(STORAGE_EMPLOYEE_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+export const TrainingAcademy = ({ onExitAcademy }: TrainingAcademyProps) => {
+  const [employeeId, setEmployeeId] = useState<string>(loadEmployeeId);
+  const [empInput, setEmpInput] = useState('BFX-TRAINEE-01');
+  const [authError, setAuthError] = useState('');
+  const [activeDayNum, setActiveDayNum] = useState<number>(1);
+  const [activeTab, setActiveTab] = useState<'theory' | 'simulator' | 'iso' | 'references'>('theory');
+  const [passedDays, setPassedDays] = useState<number[]>(loadPassedDays);
+  const [downloadedNote, setDownloadedNote] = useState<string | null>(null);
+
+  const activeModule = ACADEMY_MODULES.find((m) => m.day === activeDayNum) || ACADEMY_MODULES[0];
+  const progressPercent = Math.round((passedDays.length / ACADEMY_MODULES.length) * 100);
+  const totalTheoryDone = passedDays.length * 3;
+  const totalLabDone = passedDays.length * 5;
+
+  const handleSignIn = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = empInput.trim().toUpperCase();
+    if (!cleaned.startsWith('BFX-') && cleaned !== 'BIZFORGEX2026') {
+      setAuthError('Enter an Employee/Trainee ID starting with BFX- (e.g., BFX-TRAINEE-01).');
+      return;
+    }
+    setAuthError('');
+    setEmployeeId(cleaned);
+    try {
+      localStorage.setItem(STORAGE_EMPLOYEE_KEY, cleaned);
+    } catch {
+      // Ignore storage error
+    }
+  };
+
+  const handleLockPortal = () => {
+    setEmployeeId('');
+    try {
+      localStorage.removeItem(STORAGE_EMPLOYEE_KEY);
+    } catch {
+      // Ignore storage error
+    }
+  };
+
+  const handleMarkDayPassed = (day: number) => {
+    if (passedDays.includes(day)) return;
+    const updated = [...passedDays, day].sort((a, b) => a - b);
+    setPassedDays(updated);
+    try {
+      localStorage.setItem(STORAGE_PROGRESS_KEY, JSON.stringify(updated));
+    } catch {
+      // Ignore storage error
+    }
+  };
+
+  const handleDownloadChecklist = (itemName: string) => {
+    const content = `BIZFORGEX OPERATIONS SOP & CHECKLIST\nTrack: ${activeModule.code} — ${activeModule.title}\nDocument: ${itemName}\nTrainee ID: ${employeeId || 'BFX-TRAINEE-01'}\n\n---\nStandard Operating Steps:\n${activeModule.workflow
+      .map((w) => `${w.step}. [${w.actor}] ${w.title} (SLA: ${w.sla})\n   Action: ${w.action}\n   Watch Out: ${w.commonTrap}`)
+      .join('\n\n')}\n`;
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${activeModule.code}-${itemName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setDownloadedNote(`Downloaded SOP guide: ${itemName}`);
+    setTimeout(() => setDownloadedNote(null), 3000);
+  };
+
+  // Employee Access Gate View (Preview + Ready for Employee-Only RBAC)
+  if (!employeeId) {
+    return (
+      <section className="min-h-[80vh] py-16 bg-gradient-to-b from-[#0A1C37] via-slate-900 to-[#0A1C37] text-white flex items-center">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 w-full">
+          <button
+            type="button"
+            onClick={onExitAcademy}
+            className="inline-flex items-center space-x-2 text-xs text-sky-300 hover:text-white mb-6 cursor-pointer"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Back to Public Client Website</span>
+          </button>
+
+          <div className="bg-slate-800/80 backdrop-blur-md rounded-3xl p-8 sm:p-10 border border-slate-700 shadow-2xl space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/30 text-amber-300 text-xs font-bold">
+                <Lock className="w-3.5 h-3.5" />
+                <span>Restricted Preview • Employee-Only Access Ready</span>
+              </div>
+              <span className="text-xs text-slate-400 font-semibold">80-Hour Curriculum (10 Days × 8h)</span>
+            </div>
+
+            <div>
+              <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
+                Bizforgex Compliance Training Center &amp; Simulators
+              </h1>
+              <p className="text-slate-300 text-sm sm:text-base mt-3 leading-relaxed">
+                Welcome to our internal operations academy. Every new joinee completes <strong>3 hours of SOP theory + 5 hours of live dummy portal simulations per day</strong> across Company Registration, Odisha/West Bengal Electrical Licenses, GST, Trademark, ISO (9001/14001/27001/45001), BIS, FSSAI &amp; ROC filings before handling live client files.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div className="bg-slate-900/70 p-4 rounded-xl border border-slate-700">
+                <p className="font-bold text-sky-400 text-base">10 Modules</p>
+                <p className="text-slate-400 mt-0.5">3h Theory + 5h Practice daily</p>
+              </div>
+              <div className="bg-slate-900/70 p-4 rounded-xl border border-slate-700">
+                <p className="font-bold text-emerald-400 text-base">10 Live Simulators</p>
+                <p className="text-slate-400 mt-0.5">Dummy MCA, ELBO, GST &amp; ISO labs</p>
+              </div>
+              <div className="bg-slate-900/70 p-4 rounded-xl border border-slate-700">
+                <p className="font-bold text-amber-400 text-base">SOP &amp; Video Vault</p>
+                <p className="text-slate-400 mt-0.5">Checklists, portals &amp; YouTube guides</p>
+              </div>
+            </div>
+
+            <form onSubmit={handleSignIn} className="space-y-4 pt-2 border-t border-slate-700">
+              <div>
+                <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
+                  Employee / Trainee Pass ID
+                </label>
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <input
+                    type="text"
+                    value={empInput}
+                    onChange={(e) => { setEmpInput(e.target.value); setAuthError(''); }}
+                    placeholder="BFX-TRAINEE-01"
+                    className="flex-1 px-4 py-3 rounded-xl bg-slate-900 border border-slate-600 text-sm text-white font-semibold focus:ring-2 focus:ring-[#027D9B] outline-none"
+                  />
+                  <button
+                    type="submit"
+                    className="px-6 py-3 rounded-xl font-bold bg-[#027D9B] hover:bg-sky-500 text-white text-sm flex items-center justify-center space-x-2 shadow-lg cursor-pointer whitespace-nowrap"
+                  >
+                    <Unlock className="w-4 h-4" />
+                    <span>Enter Training Center</span>
+                  </button>
+                </div>
+                {authError && <p className="text-xs text-red-400 mt-1.5">{authError}</p>}
+                <p className="text-[11px] text-slate-400 mt-2">
+                  Preview Mode: Use pre-filled demo ID <code>BFX-TRAINEE-01</code> or any assigned <code>BFX-*</code> Employee ID. Later this gate connects to your Coolify/JWT employee directory.
+                </p>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section id="training-academy" className="min-h-screen bg-slate-100 py-8 sm:py-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        
+        {/* Top Academy Dashboard Header */}
+        <div className="bg-gradient-to-r from-[#0A1C37] via-slate-900 to-[#0A1C37] rounded-3xl p-6 sm:p-8 text-white shadow-xl">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={onExitAcademy}
+                  className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold cursor-pointer"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Client Site</span>
+                </button>
+                <span className="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-bold">
+                  Trainee: {employeeId}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleLockPortal}
+                  className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-semibold cursor-pointer"
+                  title="Lock Employee Portal"
+                >
+                  <Lock className="w-3 h-3" />
+                  <span>Lock Portal</span>
+                </button>
+              </div>
+
+              <h1 className="text-2xl sm:text-3xl font-black tracking-tight flex items-center space-x-3">
+                <GraduationCap className="w-8 h-8 text-sky-400 flex-shrink-0" />
+                <span>Bizforgex Operations Academy &amp; Lab Sandbox</span>
+              </h1>
+              <p className="text-xs sm:text-sm text-slate-300 max-w-2xl">
+                10-Day Bootcamp Structure: <strong>3 Hours SOP Theory + 5 Hours Hands-On Simulator Labs</strong> per day. Pass all 10 simulators to handle real client filings independently.
+              </p>
+            </div>
+
+            {/* Readiness Progress Box */}
+            <div className="bg-white/10 backdrop-blur-md rounded-2xl p-5 border border-white/15 min-w-[260px] space-y-2.5">
+              <div className="flex items-center justify-between text-xs font-bold">
+                <span className="text-sky-200">Operations Readiness</span>
+                <span className="text-white text-base">{progressPercent}%</span>
+              </div>
+              <div className="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden">
+                <div
+                  className="bg-gradient-to-r from-[#027D9B] to-emerald-400 h-2.5 rounded-full transition-all duration-500"
+                  style={{ width: `${progressPercent}%` }}
+                />
+              </div>
+              <div className="flex items-center justify-between text-[11px] text-slate-300 pt-1">
+                <span>Labs Passed: <strong>{passedDays.length}/10</strong></span>
+                <span>Hours: <strong>{totalTheoryDone}h</strong> Theory / <strong>{totalLabDone}h</strong> Lab</span>
+              </div>
+            </div>
+          </div>
+
+          {passedDays.length === ACADEMY_MODULES.length && (
+            <div className="mt-6 p-4 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex flex-col sm:flex-row items-center justify-between gap-3">
+              <div className="flex items-center space-x-3">
+                <Award className="w-8 h-8 text-emerald-300 flex-shrink-0" />
+                <div>
+                  <h2 className="font-bold text-white text-sm">Congratulations! 100% Certified Bizforgex Operations Associate</h2>
+                  <p className="text-xs text-emerald-200">Trainee {employeeId} has completed all 80 curriculum hours and cleared all 10 compliance portal simulators.</p>
+                </div>
+              </div>
+              <span className="px-4 py-1.5 rounded-xl bg-emerald-500 text-slate-900 font-black text-xs uppercase tracking-wider">
+                Cleared for Live Clients
+              </span>
+            </div>
+          )}
+        </div>
+
+        {/* Main Workspace Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          
+          {/* Left Day-by-Day Sidebar */}
+          <aside className="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-2">
+            <div className="px-2 pb-2 border-b border-slate-100 flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">10-Day Training Plan</span>
+              <span className="text-[11px] font-bold text-[#027D9B]">8 Hrs / Day</span>
+            </div>
+
+            <div className="space-y-1.5 max-h-[650px] overflow-y-auto pr-1">
+              {ACADEMY_MODULES.map((mod) => {
+                const isDone = passedDays.includes(mod.day);
+                const isActive = activeDayNum === mod.day;
+                return (
+                  <button
+                    key={mod.day}
+                    type="button"
+                    onClick={() => { setActiveDayNum(mod.day); setActiveTab('theory'); }}
+                    className={`w-full text-left p-3.5 rounded-xl border transition-all cursor-pointer flex items-start justify-between gap-3 ${
+                      isActive
+                        ? 'bg-[#0A1C37] text-white border-[#0A1C37] shadow-md'
+                        : 'bg-slate-50/70 hover:bg-slate-100 text-slate-800 border-slate-200'
+                    }`}
+                  >
+                    <div className="space-y-1 min-w-0">
+                      <div className="flex items-center space-x-2">
+                        <span className={`text-[10px] font-black px-2 py-0.5 rounded ${isActive ? 'bg-[#027D9B] text-white' : 'bg-blue-100 text-[#027D9B]'}`}>
+                          DAY {mod.day}
+                        </span>
+                        <span className={`text-[10px] font-semibold ${isActive ? 'text-sky-300' : 'text-slate-500'}`}>
+                          {mod.track}
+                        </span>
+                      </div>
+                      <p className="text-xs font-bold leading-snug line-clamp-2">{mod.title}</p>
+                      <p className={`text-[10px] ${isActive ? 'text-slate-300' : 'text-slate-500'}`}>
+                        {mod.theoryHours}h Theory + {mod.handsOnHours}h Simulator
+                      </p>
+                    </div>
+                    {isDone && <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-1" />}
+                  </button>
+                );
+              })}
+            </div>
+          </aside>
+
+          {/* Right Day Detail Panel */}
+          <div className="lg:col-span-8 space-y-6">
+            
+            {/* Module Header Card */}
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center space-x-2">
+                  <span className="px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-[#027D9B] text-xs font-bold">
+                    {activeModule.code} • Day {activeModule.day} of 10
+                  </span>
+                  <span className="px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold flex items-center space-x-1">
+                    <Clock className="w-3.5 h-3.5" />
+                    <span>{activeModule.theoryHours}h Theory + {activeModule.handsOnHours}h Hands-On</span>
+                  </span>
+                </div>
+
+                {passedDays.includes(activeModule.day) ? (
+                  <span className="inline-flex items-center space-x-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">
+                    <CheckCircle2 className="w-4 h-4" />
+                    <span>Day {activeModule.day} Verified</span>
+                  </span>
+                ) : (
+                  <span className="text-xs font-semibold text-slate-400">Pass Simulator Lab to Complete</span>
+                )}
+              </div>
+
+              <h2 className="text-2xl sm:text-3xl font-black text-[#0A1C37] tracking-tight">
+                {activeModule.title}
+              </h2>
+              <p className="text-sm text-slate-600 leading-relaxed">{activeModule.summary}</p>
+
+              {/* Inner Section Tabs */}
+              <div className="flex flex-wrap gap-2 pt-3 border-t border-slate-100">
+                {[
+                  { id: 'theory', label: '1. Theory (3h) & SOP Workflow', icon: BookOpen },
+                  { id: 'simulator', label: '2. Hands-On Simulator (5h Lab)', icon: Terminal },
+                  { id: 'iso', label: '3. ISO & Quality Matrix', icon: ShieldCheck },
+                  { id: 'references', label: '4. Videos, Portals & Downloads', icon: PlayCircle }
+                ].map((t) => {
+                  const Icon = t.icon;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => setActiveTab(t.id as typeof activeTab)}
+                      className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition-all cursor-pointer ${
+                        activeTab === t.id
+                          ? 'bg-[#027D9B] text-white shadow-sm'
+                          : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                      }`}
+                    >
+                      <Icon className="w-3.5 h-3.5" />
+                      <span>{t.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* TAB 1: THEORY (3H) & SOP WORKFLOW */}
+            {activeTab === 'theory' && (
+              <div className="space-y-6">
+                {/* Learning Outcomes */}
+                <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-3">
+                  <h3 className="text-sm font-bold uppercase tracking-wider text-[#027D9B]">
+                    Operational Learning Outcomes
+                  </h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-700">
+                    {activeModule.learningOutcomes.map((out, i) => (
+                      <div key={i} className="flex items-start space-x-2 bg-slate-50 p-3 rounded-xl border border-slate-100">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
+                        <span>{out}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* 3-Hour Theory Study Breakdown */}
+                <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-lg font-extrabold text-[#0A1C37]">
+                      Structured Theory Syllabus (3 Hours Study)
+                    </h3>
+                    <span className="text-xs font-bold text-slate-500">Read before lab</span>
+                  </div>
+
+                  <div className="space-y-4">
+                    {activeModule.theoryTopics.map((block, idx) => (
+                      <div key={idx} className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <h4 className="font-bold text-slate-900 text-sm">{block.topic}</h4>
+                          <span className="text-[11px] font-bold bg-blue-100 text-[#027D9B] px-2.5 py-0.5 rounded-full whitespace-nowrap">
+                            {block.duration}
+                          </span>
+                        </div>
+                        <ul className="space-y-1.5 text-xs text-slate-600 list-disc list-inside leading-relaxed">
+                          {block.notes.map((n, j) => (
+                            <li key={j}>{n}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Step-by-Step SOP Execution Workflow */}
+                <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+                  <h3 className="text-lg font-extrabold text-[#0A1C37]">
+                    Standard Operating Workflow (Step-by-Step)
+                  </h3>
+                  <div className="space-y-3">
+                    {activeModule.workflow.map((wf) => (
+                      <div key={wf.step} className="p-4 rounded-xl border border-slate-200 bg-white hover:border-[#027D9B] transition-colors space-y-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center space-x-2.5">
+                            <span className="w-6 h-6 rounded-full bg-[#0A1C37] text-white text-xs font-black flex items-center justify-center">
+                              {wf.step}
+                            </span>
+                            <h4 className="font-bold text-slate-900 text-sm">{wf.title}</h4>
+                          </div>
+                          <div className="flex items-center space-x-2 text-[11px]">
+                            <span className="px-2 py-0.5 rounded bg-slate-100 font-semibold text-slate-700">{wf.actor}</span>
+                            <span className="px-2 py-0.5 rounded bg-emerald-50 font-bold text-emerald-700">SLA: {wf.sla}</span>
+                          </div>
+                        </div>
+                        <p className="text-xs text-slate-600 leading-relaxed">{wf.action}</p>
+                        <div className="flex items-start space-x-1.5 text-[11px] text-amber-800 bg-amber-50 px-3 py-2 rounded-lg border border-amber-200">
+                          <AlertTriangle className="w-3.5 h-3.5 text-amber-600 flex-shrink-0 mt-0.5" />
+                          <span><strong>Common Rejection Trap:</strong> {wf.commonTrap}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="pt-2 flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('simulator')}
+                      className="px-5 py-2.5 rounded-xl bg-[#027D9B] hover:bg-[#0A1C37] text-white text-xs font-bold cursor-pointer"
+                    >
+                      Proceed to 5-Hour Hands-On Simulator &rarr;
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* TAB 2: 5H HANDS-ON SIMULATOR + EXERCISE */}
+            {activeTab === 'simulator' && (
+              <div className="space-y-6">
+                <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-3">
+                  <div className="flex items-center space-x-2 text-[#027D9B] text-xs font-bold uppercase tracking-wider">
+                    <FileCheck2 className="w-4 h-4" />
+                    <span>Daily Practical Assignment ({activeModule.exercise.id})</span>
+                  </div>
+                  <h3 className="text-lg font-extrabold text-[#0A1C37]">{activeModule.exercise.title}</h3>
+                  <p className="text-xs text-slate-700"><strong>Client Scenario:</strong> {activeModule.exercise.scenario}</p>
+                  <p className="text-xs text-slate-700"><strong>Trainee Deliverable (5h Practice):</strong> {activeModule.exercise.deliverable}</p>
+                  <p className="text-[11px] text-emerald-700 font-semibold">
+                    Passing Criteria: {activeModule.exercise.passingCriteria}
+                  </p>
+                </div>
+
+                <div className="space-y-2">
+                  <h3 className="text-base font-extrabold text-[#0A1C37]">
+                    {activeModule.simulatorTitle}
+                  </h3>
+                  <p className="text-xs text-slate-600">{activeModule.simulatorGoal}</p>
+                  <TrainingSimulators
+                    key={activeModule.simulatorType}
+                    type={activeModule.simulatorType}
+                    isPassed={passedDays.includes(activeModule.day)}
+                    onPass={() => handleMarkDayPassed(activeModule.day)}
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* TAB 3: ISO & QUALITY STANDARDS MATRIX */}
+            {activeTab === 'iso' && (
+              <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-5">
+                <div>
+                  <span className="text-xs font-bold text-[#027D9B] uppercase tracking-wider">Master Standards Reference</span>
+                  <h3 className="text-xl font-extrabold text-[#0A1C37] mt-1">
+                    ISO (9001, 14001, 45001, 27001, 22000), CE Marking &amp; BIS Workflows
+                  </h3>
+                  <p className="text-xs text-slate-600 mt-1">
+                    Use this operations matrix whenever quoting or auditing quality, safety, environmental, or product conformity certifications.
+                  </p>
+                </div>
+
+                <div className="space-y-3">
+                  {ISO_STANDARDS_MATRIX.map((iso, idx) => (
+                    <div key={idx} className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h4 className="font-black text-[#0A1C37] text-sm">
+                          {iso.standard} — <span className="text-[#027D9B]">{iso.domain}</span>
+                        </h4>
+                        <span className="text-[11px] font-bold bg-white border border-slate-200 px-2.5 py-0.5 rounded-full text-slate-700">
+                          {iso.turnaround} • {iso.validity}
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-600">
+                        <p><strong>Ideal Clients:</strong> {iso.idealClients}</p>
+                        <p><strong>Accreditation Rule:</strong> {iso.accreditationRule}</p>
+                      </div>
+                      <p className="text-[11px] text-slate-700 bg-white p-2.5 rounded-lg border border-slate-200">
+                        <strong>Audit Flow:</strong> {iso.auditStages}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* TAB 4: YOUTUBE REFERENCES, OFFICIAL PORTALS & DOWNLOADS */}
+            {activeTab === 'references' && (
+              <div className="space-y-6">
+                {/* YouTube Reference Library */}
+                <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+                  <div className="flex items-center space-x-2 text-red-600 font-bold text-sm">
+                    <PlayCircle className="w-5 h-5" />
+                    <span>Recommended YouTube Tutorial References (Day {activeModule.day})</span>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {activeModule.youtubeReferences.map((vid, idx) => (
+                      <div key={idx} className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between space-y-3">
+                        <div className="space-y-1.5">
+                          <span className="text-[10px] font-bold uppercase text-red-700 bg-red-50 border border-red-200 px-2 py-0.5 rounded">
+                            Video Guide • {vid.duration}
+                          </span>
+                          <h4 className="font-bold text-slate-900 text-sm">{vid.title}</h4>
+                          <p className="text-[11px] text-slate-500">{vid.channelHint}</p>
+                          <ul className="text-[11px] text-slate-600 list-disc list-inside pt-1 space-y-0.5">
+                            {vid.keyTakeaways.map((k, j) => (
+                              <li key={j}>{k}</li>
+                            ))}
+                          </ul>
+                        </div>
+                        <a
+                          href={vid.searchQuery}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center justify-center space-x-1.5 px-3.5 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition-colors"
+                        >
+                          <PlayCircle className="w-3.5 h-3.5" />
+                          <span>Watch Tutorials on YouTube</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Official Govt Portals */}
+                <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+                  <h3 className="text-base font-extrabold text-[#0A1C37]">Official Government Portals &amp; Lookup Tools</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {activeModule.officialReferences.map((ref, idx) => (
+                      <a
+                        key={idx}
+                        href={ref.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="p-3.5 rounded-xl bg-slate-50 hover:bg-blue-50/70 border border-slate-200 hover:border-[#027D9B] transition-all flex items-center justify-between gap-2"
+                      >
+                        <div>
+                          <p className="text-xs font-bold text-[#027D9B]">{ref.label}</p>
+                          <p className="text-[11px] text-slate-600 mt-0.5">{ref.purpose}</p>
+                        </div>
+                        <ExternalLink className="w-4 h-4 text-slate-400 flex-shrink-0" />
+                      </a>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Downloadable SOP Templates */}
+                <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-3">
+                  <h3 className="text-base font-extrabold text-[#0A1C37]">Downloadable SOP Templates &amp; Checklists</h3>
+                  {downloadedNote && (
+                    <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
+                      {downloadedNote}
+                    </div>
+                  )}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    {activeModule.checklistDownloads.map((item, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => handleDownloadChecklist(item)}
+                        className="p-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-left flex items-center justify-between gap-2 cursor-pointer"
+                      >
+                        <span className="text-xs font-semibold text-slate-800">{item}</span>
+                        <Download className="w-4 h-4 text-[#027D9B] flex-shrink-0" />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+  );
+};
