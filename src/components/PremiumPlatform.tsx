@@ -1,4 +1,4 @@
-import { BarChart2, ShieldCheck, Users, FileText, Settings, Award, Globe } from 'lucide-react';
+import { BarChart2, ShieldCheck, Users, FileText, Settings, Award, Globe, Zap } from 'lucide-react';
 
 interface PremiumPlatformProps {
   onOpenConsultation: () => void;
@@ -11,7 +11,7 @@ export const PremiumPlatform = ({ onOpenConsultation }: PremiumPlatformProps) =>
         
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           
-          {/* Left Column (Heading, Mission, Overview) */}
+          {/* Left Column */}
           <div className="lg:col-span-4 space-y-6">
             <span className="text-xs font-bold text-[#027D9B] tracking-wider uppercase bg-blue-50 border border-blue-200 px-3 py-1 rounded-full">
               Overview
@@ -23,112 +23,105 @@ export const PremiumPlatform = ({ onOpenConsultation }: PremiumPlatformProps) =>
 
             <div className="text-xs sm:text-sm text-slate-600 space-y-3 leading-relaxed">
               <p>
-                <strong>Bizforgex</strong> is a leading business registration and compliance service provider dedicated to helping entrepreneurs and businesses across India. We offer end-to-end solutions for company registration, licensing, certifications, tax compliance, and government approvals through a simple, transparent, and fully digital process. With expert guidance and customer-focused support, we help businesses stay compliant and grow with confidence.
+                <strong>Bizforgex</strong> is a leading business registration and compliance partner serving entrepreneurs, electrical contractors, and enterprises across all 28 Indian states & 8 UTs.
               </p>
               <p>
-                From Company Registration, Trademark Registration, GST, FSSAI, ISO Certification, Import Export Code (IEC), Startup India Registration, PSARA License, and many other business compliance services, our experienced professionals provide end-to-end support with accuracy, transparency, and timely execution.
+                From Company Incorporation, State Electrical Contractor Licenses (ELBO, CEI, Directorate of Electricity), Trademark, GST, FSSAI, ISO, and PSARA approvals, our experienced CS/CA professionals execute filings with transparent pricing and timely updates.
               </p>
               <p>
-                Choose Bizforgex as your trusted licensing and compliance partner—and focus on growing your business while we take care of the legal formalities.
+                Focus on winning contracts and growing revenue while our legal-tech desk handles every statutory formality.
               </p>
             </div>
 
             <button
+              type="button"
               onClick={onOpenConsultation}
               className="px-6 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider text-white bg-[#027D9B] hover:bg-[#0A1C37] transition-all shadow-sm cursor-pointer"
             >
-              Learn more
+              Book Consultation
             </button>
           </div>
 
-          {/* Middle & Right 8 Feature Boxes (Exact Elementor 2x4 Matrix) */}
+          {/* 8 Distinct Feature Boxes */}
           <div className="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-6">
             
-            {/* Box 1: Startup Registration */}
             <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all space-y-2.5">
               <div className="flex items-center space-x-2.5 text-[#0A1C37] font-bold text-sm">
                 <BarChart2 className="w-4 h-4 text-[#027D9B]" />
                 <span>Startup Registration</span>
               </div>
               <p className="text-xs text-slate-600 leading-relaxed">
-                <strong>Bizforgex helps you register your business from start to finish while providing complete compliance support.</strong>
+                End-to-end Private Limited, LLP, OPC, and DPIIT Startup India incorporation with SPICe+, PAN, TAN, and bank setup across every Indian ROC.
               </p>
             </div>
 
-            {/* Box 2: Tax and Auditing */}
             <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all space-y-2.5">
               <div className="flex items-center space-x-2.5 text-[#0A1C37] font-bold text-sm">
-                <FileText className="w-4 h-4 text-[#027D9B]" />
-                <span>Tax and Auditing</span>
+                <Zap className="w-4 h-4 text-amber-500" />
+                <span>Electrical Contractor Licensing</span>
               </div>
               <p className="text-xs text-slate-600 leading-relaxed">
-                <strong>Get your business registration and compliance done hassle-free with Bizforgex.</strong>
+                Turnkey MV, HT & EHT licensing under Odisha ELBO, West Bengal Directorate of Electricity, Maharashtra CEI, and all state boards with tool calibration liaison.
               </p>
             </div>
 
-            {/* Box 3: Environmental Consultancy */}
             <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all space-y-2.5">
               <div className="flex items-center space-x-2.5 text-[#0A1C37] font-bold text-sm">
                 <Globe className="w-4 h-4 text-[#027D9B]" />
                 <span>Environmental Consultancy</span>
               </div>
               <p className="text-xs text-slate-600 leading-relaxed">
-                <strong>Simplify your business compliance and achieve seamless legal success with Bizforgex.</strong>
+                Consent to Establish (CTE) and Consent to Operate (CTO) clearances from State Pollution Control Boards (OSPCB, WBPCB, MPCB, KSPCB).
               </p>
             </div>
 
-            {/* Box 4: Advisory and Consultancy */}
             <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all space-y-2.5">
               <div className="flex items-center space-x-2.5 text-[#0A1C37] font-bold text-sm">
                 <Users className="w-4 h-4 text-[#027D9B]" />
-                <span>Advisory and Consultancy</span>
+                <span>Taxation & GST Filings</span>
               </div>
               <p className="text-xs text-slate-600 leading-relaxed">
-                <strong>At Bizforgex, our experts are committed to delivering reliable business registration, licensing, compliance, and legal advisory services tailored to your business needs.</strong>
+                Same-week GSTIN issuance, monthly GSTR-1 & GSTR-3B reconciliation, TDS returns, and corporate Income Tax filings with zero late-fee stress.
               </p>
             </div>
 
-            {/* Box 5: Regulatory (BIS, CDSCO, ISO) */}
             <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all space-y-2.5">
               <div className="flex items-center space-x-2.5 text-[#0A1C37] font-bold text-sm">
                 <ShieldCheck className="w-4 h-4 text-[#027D9B]" />
                 <span>Regulatory (BIS, CDSCO, ISO)</span>
               </div>
               <p className="text-xs text-slate-600 leading-relaxed">
-                <strong>At Bizforgex, our experts simplify business registrations, licenses, GST, trademarks, ISO certifications, and regulatory compliance with complete end-to-end support.</strong>
+                BIS ISI Mark, CRS electronics compliance, CE European Conformity marking, and ISO 9001/14001/27001 certification audits for tender readiness.
               </p>
             </div>
 
-            {/* Box 6: Licensing */}
             <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all space-y-2.5">
               <div className="flex items-center space-x-2.5 text-[#0A1C37] font-bold text-sm">
                 <Award className="w-4 h-4 text-[#027D9B]" />
-                <span>Licensing</span>
+                <span>Sectoral & Municipal Licensing</span>
               </div>
               <p className="text-xs text-slate-600 leading-relaxed">
-                <strong>India has various legal and regulatory requirements that every business must comply with. Bizforgex simplifies the process by helping you obtain essential registrations and licenses such as PSARA, FSSAI, GST, Trademark, ISO, IEC, and more.</strong>
+                Fast-track processing for FSSAI Food Licenses, PSARA Security Agency approvals, IEC Export Codes, Trade Licenses, and Shop & Establishment Acts.
               </p>
             </div>
 
-            {/* Box 7: On Demand CA/CS Services */}
             <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all space-y-2.5">
               <div className="flex items-center space-x-2.5 text-[#0A1C37] font-bold text-sm">
                 <Settings className="w-4 h-4 text-[#027D9B]" />
-                <span>On Demand CA/CS Services</span>
+                <span>On-Demand CA / CS Retainers</span>
               </div>
               <p className="text-xs text-slate-600 leading-relaxed">
-                <strong>At Bizforgex, our experts simplify business registrations, licenses, GST, trademarks, ISO certifications, and regulatory compliance with complete end-to-end support.</strong>
+                Dedicated Chartered Accountants and Company Secretaries for annual ROC compliance (AOC-4, MGT-7, DIR-3 KYC), board resolutions, and secretarial audits.
               </p>
             </div>
 
-            {/* Box 8: Free Business Templates */}
             <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all space-y-2.5">
               <div className="flex items-center space-x-2.5 text-[#0A1C37] font-bold text-sm">
                 <FileText className="w-4 h-4 text-[#027D9B]" />
-                <span>Free Business Templates</span>
+                <span>Intellectual Property & Templates</span>
               </div>
               <p className="text-xs text-slate-600 leading-relaxed">
-                <strong>Managing business registrations and legal compliance can be complex and time-consuming. Bizforgex offers 100+ registration, licensing, and certification services to help you start, grow, and manage your business with ease.</strong>
+                24-hour Trademark ™ filing, Section 9/11 objection replies, copyright registration, plus custom-drafted MoA, AoA, and employment undertakings.
               </p>
             </div>
 

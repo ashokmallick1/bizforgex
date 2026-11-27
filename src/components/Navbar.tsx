@@ -3,9 +3,10 @@ import { Mail, MessageSquare, ChevronDown, Menu, X } from 'lucide-react';
 
 interface NavbarProps {
   onOpenConsultation: (service?: string) => void;
+  onSelectState: (code: string) => void;
 }
 
-export const Navbar = ({ onOpenConsultation }: NavbarProps) => {
+export const Navbar = ({ onOpenConsultation, onSelectState }: NavbarProps) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
 
@@ -16,6 +17,13 @@ export const Navbar = ({ onOpenConsultation }: NavbarProps) => {
   const handleServiceClick = (service: string) => {
     setMobileMenuOpen(false);
     onOpenConsultation(service);
+  };
+
+  const handleJumpState = (code: string, hash: string) => {
+    setMobileMenuOpen(false);
+    onSelectState(code);
+    const el = document.getElementById(hash);
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
@@ -37,15 +45,15 @@ export const Navbar = ({ onOpenConsultation }: NavbarProps) => {
 
           <div className="flex items-center space-x-4">
             <div className="flex items-center space-x-2 text-slate-300">
-              <a href="https://www.facebook.com/bizforzex" target="_blank" rel="noopener noreferrer" className="hover:text-blue-400 p-1 font-bold text-xs">
+              <a href="https://www.facebook.com/bizforzex" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="hover:text-blue-400 p-1 font-bold text-xs">
                 FB
               </a>
               <span className="text-slate-600">·</span>
-              <a href="https://www.instagram.com/bizforgex" target="_blank" rel="noopener noreferrer" className="hover:text-pink-400 p-1 font-bold text-xs">
+              <a href="https://www.instagram.com/bizforgex" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="hover:text-pink-400 p-1 font-bold text-xs">
                 IG
               </a>
               <span className="text-slate-600">·</span>
-              <a href="https://www.youtube.com/@bizforgex" target="_blank" rel="noopener noreferrer" className="hover:text-red-400 p-1 font-bold text-xs">
+              <a href="https://www.youtube.com/@bizforgex" target="_blank" rel="noopener noreferrer" aria-label="YouTube" className="hover:text-red-400 p-1 font-bold text-xs">
                 YT
               </a>
             </div>
@@ -64,24 +72,28 @@ export const Navbar = ({ onOpenConsultation }: NavbarProps) => {
       </div>
 
       {/* Main Navigation Menu */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-16 sm:h-20 gap-2">
           
           {/* Brand Logo */}
-          <div className="flex items-center space-x-3 cursor-pointer" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#0A1C37] via-[#027D9B] to-sky-500 flex items-center justify-center text-white font-black text-xl shadow-md">
+          <button
+            type="button"
+            className="flex items-center space-x-2.5 sm:space-x-3 cursor-pointer text-left min-w-0"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          >
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-[#0A1C37] via-[#027D9B] to-sky-500 flex items-center justify-center text-white font-black text-lg sm:text-xl shadow-md flex-shrink-0">
               B
             </div>
-            <div>
-              <span className="text-2xl font-black tracking-tight text-[#0A1C37]">
+            <div className="min-w-0">
+              <span className="text-xl sm:text-2xl font-black tracking-tight text-[#0A1C37] block leading-none">
                 BIZFORGE<span className="text-[#027D9B]">X</span>
               </span>
-              <p className="text-[10px] uppercase tracking-wider font-semibold text-slate-500">Corporate & Legal Compliance</p>
+              <p className="text-[9px] sm:text-[10px] uppercase tracking-wider font-semibold text-slate-500 truncate mt-0.5">Corporate & Legal Compliance</p>
             </div>
-          </div>
+          </button>
 
           {/* Desktop Mega Nav Links */}
-          <nav className="hidden lg:flex items-center space-x-7 text-sm font-semibold text-slate-700">
+          <nav className="hidden lg:flex items-center space-x-6 text-sm font-semibold text-slate-700">
             <a href="#" className="text-[#027D9B] hover:text-[#0A1C37] transition-colors">Home</a>
             <a href="#pan-india-compliance" className="hover:text-[#027D9B] transition-colors flex items-center space-x-1">
               <span>All 28 States</span>
@@ -89,100 +101,117 @@ export const Navbar = ({ onOpenConsultation }: NavbarProps) => {
             </a>
 
             {/* Startup Registration Dropdown */}
-            <div className="relative group py-6 cursor-pointer">
-              <span className="flex items-center space-x-1 group-hover:text-[#027D9B] transition-colors">
+            <div className="relative group py-6">
+              <button
+                type="button"
+                aria-haspopup="true"
+                className="flex items-center space-x-1 group-hover:text-[#027D9B] focus:text-[#027D9B] transition-colors cursor-pointer"
+              >
                 <span>Startup Registration</span>
                 <ChevronDown className="w-4 h-4 text-slate-400 group-hover:text-[#027D9B]" />
-              </span>
-              <div className="absolute top-full left-0 w-64 bg-white border border-slate-200 shadow-xl rounded-xl py-2 hidden group-hover:block animate-fade-in z-50">
+              </button>
+              <div className="absolute top-full left-0 w-64 bg-white border border-slate-200 shadow-xl rounded-xl py-2 hidden group-hover:block group-focus-within:block animate-fade-in z-50">
                 <div className="px-3 py-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider">Business Registration</div>
-                <button onClick={() => onOpenConsultation('LLP Registration')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">LLP Registration</button>
-                <button onClick={() => onOpenConsultation('Company Registration')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">Company Registration</button>
-                <button onClick={() => onOpenConsultation('Company Registration in USA')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">Company Registration in USA</button>
-                <button onClick={() => onOpenConsultation('Company Registration in UAE')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">Company Registration in UAE</button>
-                <button onClick={() => onOpenConsultation('Partnership Firm Registration')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">Partnership Firm Registration</button>
-                <button onClick={() => onOpenConsultation('Proprietorship Registration')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">Proprietorship Registration</button>
+                <button type="button" onClick={() => onOpenConsultation('LLP Registration')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">LLP Registration</button>
+                <button type="button" onClick={() => onOpenConsultation('Company Registration')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">Company Registration</button>
+                <button type="button" onClick={() => onOpenConsultation('Company Registration in USA')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">Company Registration in USA</button>
+                <button type="button" onClick={() => onOpenConsultation('Company Registration in UAE')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">Company Registration in UAE</button>
+                <button type="button" onClick={() => onOpenConsultation('Partnership Firm Registration')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">Partnership Firm Registration</button>
+                <button type="button" onClick={() => onOpenConsultation('Proprietorship Registration')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">Proprietorship Registration</button>
                 <div className="border-t border-slate-100 my-1"></div>
                 <div className="px-3 py-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider">Government Licenses</div>
-                <button onClick={() => onOpenConsultation('Startup Registration')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">Startup Registration</button>
-                <button onClick={() => onOpenConsultation('MSME / Udyam Registration')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">MSME / Udyam Registration</button>
+                <button type="button" onClick={() => onOpenConsultation('Startup India Registration')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">Startup Registration (DPIIT)</button>
+                <button type="button" onClick={() => onOpenConsultation('MSME Registration')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">MSME / Udyam Registration</button>
               </div>
             </div>
 
             {/* Licenses & Compliance Dropdown */}
-            <div className="relative group py-6 cursor-pointer">
-              <span className="flex items-center space-x-1 group-hover:text-[#027D9B] transition-colors">
+            <div className="relative group py-6">
+              <button
+                type="button"
+                aria-haspopup="true"
+                className="flex items-center space-x-1 group-hover:text-[#027D9B] focus:text-[#027D9B] transition-colors cursor-pointer"
+              >
                 <span>Licenses & Compliance</span>
                 <ChevronDown className="w-4 h-4 text-slate-400 group-hover:text-[#027D9B]" />
-              </span>
-              <div className="absolute top-full left-0 w-72 bg-white border border-slate-200 shadow-xl rounded-xl py-2 hidden group-hover:block animate-fade-in z-50">
-                <div className="px-3 py-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider">BIS & Certifications</div>
-                <button onClick={() => onOpenConsultation('BIS Certification')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">BIS Certification</button>
-                <button onClick={() => onOpenConsultation('BIS CRS Registration')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">BIS CRS Registration</button>
-                <button onClick={() => onOpenConsultation('BIS ISI Mark Certification')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">BIS ISI Mark Certification</button>
-                <div className="border-t border-slate-100 my-1"></div>
-                <div className="px-3 py-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider">Food & FMCG</div>
-                <button onClick={() => onOpenConsultation('FSSAI Registration')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">FSSAI Registration</button>
-                <button onClick={() => onOpenConsultation('FSSAI State Licence')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">FSSAI State Licence</button>
-                <button onClick={() => onOpenConsultation('FSSAI Central Licence')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">FSSAI Central Licence</button>
-                <div className="border-t border-slate-100 my-1"></div>
-                <div className="px-3 py-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider">Special Licences</div>
-                <button onClick={() => onOpenConsultation('Odisha Electrical Contractor License (ELBO)')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-bold text-[#027D9B] cursor-pointer flex items-center justify-between">
+              </button>
+              <div className="absolute top-full left-0 w-72 bg-white border border-slate-200 shadow-xl rounded-xl py-2 hidden group-hover:block group-focus-within:block animate-fade-in z-50">
+                <div className="px-3 py-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider">Electrical Contractor Desks</div>
+                <button type="button" onClick={() => handleJumpState('OD', 'odisha-electrical-license')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-[#027D9B] text-xs font-bold cursor-pointer flex items-center justify-between">
                   <span>Odisha Electrical License (ELBO)</span>
                   <span className="text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-semibold">Odisha</span>
                 </button>
-                <button onClick={() => onOpenConsultation('PSARA License Registration')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">PSARA License (Security)</button>
-                <button onClick={() => onOpenConsultation('IEC Registration')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">IEC (Import Export Code)</button>
-                <button onClick={() => onOpenConsultation('Shop and Establishment License')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">Shop & Establishment License</button>
+                <button type="button" onClick={() => handleJumpState('WB', 'odisha-electrical-license')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-[#027D9B] text-xs font-bold cursor-pointer flex items-center justify-between">
+                  <span>West Bengal Electrical License</span>
+                  <span className="text-[10px] bg-sky-100 text-sky-800 px-1.5 py-0.5 rounded font-semibold">Kolkata</span>
+                </button>
+                <div className="border-t border-slate-100 my-1"></div>
+                <div className="px-3 py-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider">BIS, Food & Security</div>
+                <button type="button" onClick={() => onOpenConsultation('BIS Certification')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">BIS & ISI Mark Certification</button>
+                <button type="button" onClick={() => onOpenConsultation('FSSAI Registration')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">FSSAI Food License</button>
+                <button type="button" onClick={() => onOpenConsultation('PSARA License Registration')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">PSARA License (Security)</button>
+                <button type="button" onClick={() => onOpenConsultation('IEC Registration')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">IEC (Import Export Code)</button>
+                <button type="button" onClick={() => onOpenConsultation('Shop and Establishment License')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">Shop & Establishment License</button>
               </div>
             </div>
 
             {/* Trademark & IP Dropdown */}
-            <div className="relative group py-6 cursor-pointer">
-              <span className="flex items-center space-x-1 group-hover:text-[#027D9B] transition-colors">
+            <div className="relative group py-6">
+              <button
+                type="button"
+                aria-haspopup="true"
+                className="flex items-center space-x-1 group-hover:text-[#027D9B] focus:text-[#027D9B] transition-colors cursor-pointer"
+              >
                 <span>Trademark & IP</span>
                 <ChevronDown className="w-4 h-4 text-slate-400 group-hover:text-[#027D9B]" />
-              </span>
-              <div className="absolute top-full left-0 w-60 bg-white border border-slate-200 shadow-xl rounded-xl py-2 hidden group-hover:block animate-fade-in z-50">
-                <button onClick={() => onOpenConsultation('Trademark Registration')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">Trademark Registration</button>
-                <button onClick={() => onOpenConsultation('Trademark Objection')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">Trademark Objection</button>
-                <button onClick={() => onOpenConsultation('Logo Registration')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">Logo Registration</button>
-                <button onClick={() => onOpenConsultation('Copyright Registration')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">Copyright Registration</button>
-                <button onClick={() => onOpenConsultation('Patent Filing')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">Patent Filing</button>
+              </button>
+              <div className="absolute top-full left-0 w-60 bg-white border border-slate-200 shadow-xl rounded-xl py-2 hidden group-hover:block group-focus-within:block animate-fade-in z-50">
+                <button type="button" onClick={() => onOpenConsultation('Trademark Registration')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">Trademark Registration</button>
+                <button type="button" onClick={() => onOpenConsultation('Trademark Objection Reply')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">Trademark Objection Reply</button>
+                <button type="button" onClick={() => onOpenConsultation('Logo Registration')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">Logo Registration</button>
+                <button type="button" onClick={() => onOpenConsultation('Copyright Registration')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">Copyright Registration</button>
+                <button type="button" onClick={() => onOpenConsultation('Patent Filing')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">Patent Filing</button>
               </div>
             </div>
 
             {/* Tax & Filings Dropdown */}
-            <div className="relative group py-6 cursor-pointer">
-              <span className="flex items-center space-x-1 group-hover:text-[#027D9B] transition-colors">
+            <div className="relative group py-6">
+              <button
+                type="button"
+                aria-haspopup="true"
+                className="flex items-center space-x-1 group-hover:text-[#027D9B] focus:text-[#027D9B] transition-colors cursor-pointer"
+              >
                 <span>Tax & Filings</span>
                 <ChevronDown className="w-4 h-4 text-slate-400 group-hover:text-[#027D9B]" />
-              </span>
-              <div className="absolute top-full left-0 w-60 bg-white border border-slate-200 shadow-xl rounded-xl py-2 hidden group-hover:block animate-fade-in z-50">
-                <button onClick={() => onOpenConsultation('GST Registration')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">GST Registration</button>
-                <button onClick={() => onOpenConsultation('GST Return Filing')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">GST Return Filing</button>
-                <button onClick={() => onOpenConsultation('ITR Filing')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">Income Tax (ITR) Filing</button>
-                <button onClick={() => onOpenConsultation('ROC Annual Compliance')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">ROC Annual Compliance</button>
+              </button>
+              <div className="absolute top-full left-0 w-60 bg-white border border-slate-200 shadow-xl rounded-xl py-2 hidden group-hover:block group-focus-within:block animate-fade-in z-50">
+                <button type="button" onClick={() => onOpenConsultation('GST Registration')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">GST Registration</button>
+                <button type="button" onClick={() => onOpenConsultation('GST Return Filing')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">GST Return Filing</button>
+                <button type="button" onClick={() => onOpenConsultation('Income Tax (ITR) Filing')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">Income Tax (ITR) Filing</button>
+                <button type="button" onClick={() => onOpenConsultation('ROC Annual Compliance')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">ROC Annual Compliance</button>
               </div>
             </div>
           </nav>
 
           {/* Header Action CTA & Mobile Trigger */}
-          <div className="flex items-center space-x-3">
+          <div className="flex items-center space-x-1.5 sm:space-x-3 flex-shrink-0">
             <a
               href="https://wa.me/918920544114"
               target="_blank"
               rel="noopener noreferrer"
-              className="px-5 py-2.5 rounded-lg text-white font-bold text-xs uppercase tracking-wider bg-[#027D9B] hover:bg-[#0A1C37] shadow-sm transition-all flex items-center space-x-1.5"
+              className="px-2.5 sm:px-5 py-2 sm:py-2.5 rounded-lg text-white font-bold text-[11px] sm:text-xs uppercase tracking-wider bg-[#027D9B] hover:bg-[#0A1C37] shadow-sm transition-all flex items-center space-x-1 whitespace-nowrap"
             >
-              <span>Schedule a call &gt;</span>
+              <span className="sm:hidden">Call &gt;</span>
+              <span className="hidden sm:inline">Schedule a call &gt;</span>
             </a>
 
             {/* Mobile Hamburger Button */}
             <button
+              type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 lg:hidden focus:outline-none"
+              className="p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 lg:hidden focus:outline-none cursor-pointer"
               aria-label="Toggle Menu"
+              aria-expanded={mobileMenuOpen}
             >
               {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
@@ -194,9 +223,19 @@ export const Navbar = ({ onOpenConsultation }: NavbarProps) => {
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
         <div className="lg:hidden bg-white border-b border-slate-200 px-5 pt-3 pb-6 space-y-3 shadow-xl max-h-[80vh] overflow-y-auto">
+          <a
+            href="#pan-india-compliance"
+            onClick={() => setMobileMenuOpen(false)}
+            className="flex items-center justify-between py-2 text-sm font-bold text-[#027D9B]"
+          >
+            <span>All 28 States & 8 UTs Hub</span>
+            <span className="text-[10px] bg-blue-100 px-2 py-0.5 rounded font-black">PAN-INDIA</span>
+          </a>
+
           {/* Section: Startup Registration */}
           <div>
             <button
+              type="button"
               onClick={() => toggleDropdown('startup')}
               className="w-full flex items-center justify-between py-2 text-sm font-bold text-slate-800"
             >
@@ -205,11 +244,11 @@ export const Navbar = ({ onOpenConsultation }: NavbarProps) => {
             </button>
             {openDropdown === 'startup' && (
               <div className="pl-3 space-y-1.5 py-1 text-xs border-l-2 border-[#027D9B] ml-2">
-                <button onClick={() => handleServiceClick('Company Registration')} className="block py-1 text-slate-600 hover:text-[#027D9B]">Company Registration</button>
-                <button onClick={() => handleServiceClick('LLP Registration')} className="block py-1 text-slate-600 hover:text-[#027D9B]">LLP Registration</button>
-                <button onClick={() => handleServiceClick('Partnership Firm')} className="block py-1 text-slate-600 hover:text-[#027D9B]">Partnership Firm</button>
-                <button onClick={() => handleServiceClick('Proprietorship Registration')} className="block py-1 text-slate-600 hover:text-[#027D9B]">Proprietorship Registration</button>
-                <button onClick={() => handleServiceClick('MSME Registration')} className="block py-1 text-slate-600 hover:text-[#027D9B]">MSME Udyam Registration</button>
+                <button type="button" onClick={() => handleServiceClick('Company Registration')} className="block py-1 text-slate-600 hover:text-[#027D9B]">Company Registration</button>
+                <button type="button" onClick={() => handleServiceClick('LLP Registration')} className="block py-1 text-slate-600 hover:text-[#027D9B]">LLP Registration</button>
+                <button type="button" onClick={() => handleServiceClick('Partnership Firm')} className="block py-1 text-slate-600 hover:text-[#027D9B]">Partnership Firm</button>
+                <button type="button" onClick={() => handleServiceClick('Proprietorship Registration')} className="block py-1 text-slate-600 hover:text-[#027D9B]">Proprietorship Registration</button>
+                <button type="button" onClick={() => handleServiceClick('MSME Registration')} className="block py-1 text-slate-600 hover:text-[#027D9B]">MSME Udyam Registration</button>
               </div>
             )}
           </div>
@@ -217,6 +256,7 @@ export const Navbar = ({ onOpenConsultation }: NavbarProps) => {
           {/* Section: Licenses & Compliance */}
           <div>
             <button
+              type="button"
               onClick={() => toggleDropdown('licenses')}
               className="w-full flex items-center justify-between py-2 text-sm font-bold text-slate-800"
             >
@@ -225,12 +265,13 @@ export const Navbar = ({ onOpenConsultation }: NavbarProps) => {
             </button>
             {openDropdown === 'licenses' && (
               <div className="pl-3 space-y-1.5 py-1 text-xs border-l-2 border-[#027D9B] ml-2">
-                <button onClick={() => handleServiceClick('Odisha Electrical Contractor License (ELBO)')} className="block py-1 text-[#027D9B] font-bold">⚡ Odisha Electrical License (ELBO)</button>
-                <button onClick={() => handleServiceClick('FSSAI Registration')} className="block py-1 text-slate-600 hover:text-[#027D9B]">FSSAI Food License</button>
-                <button onClick={() => handleServiceClick('BIS Certification')} className="block py-1 text-slate-600 hover:text-[#027D9B]">BIS & ISI Mark</button>
-                <button onClick={() => handleServiceClick('IEC Registration')} className="block py-1 text-slate-600 hover:text-[#027D9B]">Import Export Code (IEC)</button>
-                <button onClick={() => handleServiceClick('PSARA License Registration')} className="block py-1 text-slate-600 hover:text-[#027D9B]">PSARA Security License</button>
-                <button onClick={() => handleServiceClick('Shop and Establishment License')} className="block py-1 text-slate-600 hover:text-[#027D9B]">Shop & Establishment License</button>
+                <button type="button" onClick={() => handleJumpState('OD', 'odisha-electrical-license')} className="block py-1 text-[#027D9B] font-bold">⚡ Odisha Electrical License (ELBO)</button>
+                <button type="button" onClick={() => handleJumpState('WB', 'odisha-electrical-license')} className="block py-1 text-[#027D9B] font-bold">⚡ West Bengal Electrical License</button>
+                <button type="button" onClick={() => handleServiceClick('FSSAI Registration')} className="block py-1 text-slate-600 hover:text-[#027D9B]">FSSAI Food License</button>
+                <button type="button" onClick={() => handleServiceClick('BIS Certification')} className="block py-1 text-slate-600 hover:text-[#027D9B]">BIS & ISI Mark</button>
+                <button type="button" onClick={() => handleServiceClick('IEC Registration')} className="block py-1 text-slate-600 hover:text-[#027D9B]">Import Export Code (IEC)</button>
+                <button type="button" onClick={() => handleServiceClick('PSARA License Registration')} className="block py-1 text-slate-600 hover:text-[#027D9B]">PSARA Security License</button>
+                <button type="button" onClick={() => handleServiceClick('Shop and Establishment License')} className="block py-1 text-slate-600 hover:text-[#027D9B]">Shop & Establishment License</button>
               </div>
             )}
           </div>
@@ -238,6 +279,7 @@ export const Navbar = ({ onOpenConsultation }: NavbarProps) => {
           {/* Section: Trademark & IP */}
           <div>
             <button
+              type="button"
               onClick={() => toggleDropdown('ip')}
               className="w-full flex items-center justify-between py-2 text-sm font-bold text-slate-800"
             >
@@ -246,10 +288,10 @@ export const Navbar = ({ onOpenConsultation }: NavbarProps) => {
             </button>
             {openDropdown === 'ip' && (
               <div className="pl-3 space-y-1.5 py-1 text-xs border-l-2 border-[#027D9B] ml-2">
-                <button onClick={() => handleServiceClick('Trademark Registration')} className="block py-1 text-slate-600 hover:text-[#027D9B]">Trademark Filing (™)</button>
-                <button onClick={() => handleServiceClick('Logo Registration')} className="block py-1 text-slate-600 hover:text-[#027D9B]">Logo Registration</button>
-                <button onClick={() => handleServiceClick('Copyright Registration')} className="block py-1 text-slate-600 hover:text-[#027D9B]">Copyright Registration</button>
-                <button onClick={() => handleServiceClick('Patent Filing')} className="block py-1 text-slate-600 hover:text-[#027D9B]">Patent Filing</button>
+                <button type="button" onClick={() => handleServiceClick('Trademark Registration')} className="block py-1 text-slate-600 hover:text-[#027D9B]">Trademark Filing (™)</button>
+                <button type="button" onClick={() => handleServiceClick('Logo Registration')} className="block py-1 text-slate-600 hover:text-[#027D9B]">Logo Registration</button>
+                <button type="button" onClick={() => handleServiceClick('Copyright Registration')} className="block py-1 text-slate-600 hover:text-[#027D9B]">Copyright Registration</button>
+                <button type="button" onClick={() => handleServiceClick('Patent Filing')} className="block py-1 text-slate-600 hover:text-[#027D9B]">Patent Filing</button>
               </div>
             )}
           </div>
@@ -257,6 +299,7 @@ export const Navbar = ({ onOpenConsultation }: NavbarProps) => {
           {/* Section: Tax & Filings */}
           <div>
             <button
+              type="button"
               onClick={() => toggleDropdown('tax')}
               className="w-full flex items-center justify-between py-2 text-sm font-bold text-slate-800"
             >
@@ -265,21 +308,22 @@ export const Navbar = ({ onOpenConsultation }: NavbarProps) => {
             </button>
             {openDropdown === 'tax' && (
               <div className="pl-3 space-y-1.5 py-1 text-xs border-l-2 border-[#027D9B] ml-2">
-                <button onClick={() => handleServiceClick('GST Registration')} className="block py-1 text-slate-600 hover:text-[#027D9B]">GST Registration</button>
-                <button onClick={() => handleServiceClick('GST Return Filing')} className="block py-1 text-slate-600 hover:text-[#027D9B]">GST Return Filing</button>
-                <button onClick={() => handleServiceClick('ITR Filing')} className="block py-1 text-slate-600 hover:text-[#027D9B]">Income Tax (ITR) Filing</button>
-                <button onClick={() => handleServiceClick('ROC Annual Compliance')} className="block py-1 text-slate-600 hover:text-[#027D9B]">ROC Annual Compliance</button>
+                <button type="button" onClick={() => handleServiceClick('GST Registration')} className="block py-1 text-slate-600 hover:text-[#027D9B]">GST Registration</button>
+                <button type="button" onClick={() => handleServiceClick('GST Return Filing')} className="block py-1 text-slate-600 hover:text-[#027D9B]">GST Return Filing</button>
+                <button type="button" onClick={() => handleServiceClick('Income Tax (ITR) Filing')} className="block py-1 text-slate-600 hover:text-[#027D9B]">Income Tax (ITR) Filing</button>
+                <button type="button" onClick={() => handleServiceClick('ROC Annual Compliance')} className="block py-1 text-slate-600 hover:text-[#027D9B]">ROC Annual Compliance</button>
               </div>
             )}
           </div>
 
           <div className="pt-4 border-t border-slate-100 flex flex-col space-y-2">
             <button
+              type="button"
               onClick={() => {
                 setMobileMenuOpen(false);
                 onOpenConsultation();
               }}
-              className="w-full py-2.5 rounded-lg text-white font-bold text-xs uppercase tracking-wider bg-[#027D9B]"
+              className="w-full py-2.5 rounded-lg text-white font-bold text-xs uppercase tracking-wider bg-[#027D9B] cursor-pointer"
             >
               Book Free Consultation
             </button>

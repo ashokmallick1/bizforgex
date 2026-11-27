@@ -1,30 +1,39 @@
 import { useState } from 'react';
 import { Calculator, ArrowRight, ShieldCheck } from 'lucide-react';
+import { ALL_INDIAN_STATES } from '../data/stateComplianceData';
 
 interface CostEstimatorProps {
+  activeStateCode: string;
+  onStateChange: (code: string) => void;
   onOpenConsultation: (serviceTitle?: string) => void;
 }
 
-export const CostEstimator = ({ onOpenConsultation }: CostEstimatorProps) => {
-  const [entityType, setEntityType] = useState<'pvt' | 'llp' | 'opc' | 'fssai' | 'gst' | 'tm'>('pvt');
-  const [state, setState] = useState('Odisha');
+type EntityKey = 'pvt' | 'llp' | 'opc' | 'elec' | 'fssai' | 'gst' | 'tm';
+
+export const CostEstimator = ({ activeStateCode, onStateChange, onOpenConsultation }: CostEstimatorProps) => {
+  const [entityType, setEntityType] = useState<EntityKey>('pvt');
   const [directors, setDirectors] = useState(2);
   const [includeGST, setIncludeGST] = useState(true);
   const [includeTrademark, setIncludeTrademark] = useState(false);
+
+  const selectedStateObj = ALL_INDIAN_STATES.find((s) => s.code === activeStateCode) || ALL_INDIAN_STATES[0];
 
   const calculateEstimate = () => {
     let baseGovt = 0;
     let baseProf = 1499;
 
     if (entityType === 'pvt') {
-      baseGovt = 1000 + (directors * 500); // DSC + SPICe+ Stamp
+      baseGovt = selectedStateObj.stampDutyPvtBase + (directors - 2) * 500;
       baseProf = 1499;
     } else if (entityType === 'llp') {
-      baseGovt = 1200;
+      baseGovt = Math.round(selectedStateObj.stampDutyPvtBase * 0.75) + (directors - 2) * 350;
       baseProf = 2499;
     } else if (entityType === 'opc') {
-      baseGovt = 1000;
+      baseGovt = Math.max(1200, selectedStateObj.stampDutyPvtBase - 200);
       baseProf = 1499;
+    } else if (entityType === 'elec') {
+      baseGovt = selectedStateObj.code === 'OD' ? 3500 : 4500;
+      baseProf = selectedStateObj.code === 'OD' ? 8499 : 9499;
     } else if (entityType === 'fssai') {
       baseGovt = 100;
       baseProf = 999;
@@ -32,7 +41,7 @@ export const CostEstimator = ({ onOpenConsultation }: CostEstimatorProps) => {
       baseGovt = 0;
       baseProf = 799;
     } else if (entityType === 'tm') {
-      baseGovt = 4500; // Official govt TM fee for MSME/Individuals
+      baseGovt = 4500;
       baseProf = 1499;
     }
 
@@ -53,20 +62,31 @@ export const CostEstimator = ({ onOpenConsultation }: CostEstimatorProps) => {
   };
 
   const est = calculateEstimate();
+  const isCorporate = entityType === 'pvt' || entityType === 'llp' || entityType === 'opc';
+
+  const serviceLabels: Record<EntityKey, string> = {
+    pvt: 'Private Limited Company Registration',
+    llp: 'LLP Registration',
+    opc: 'One Person Company (OPC)',
+    elec: 'Electrical Contractor License',
+    fssai: 'FSSAI Food License',
+    gst: 'GST Registration',
+    tm: 'Trademark (™) Filing'
+  };
 
   return (
-    <section className="py-20 bg-gradient-to-b from-white to-slate-50 border-b border-slate-200">
+    <section id="cost-estimator" className="py-20 bg-gradient-to-b from-white to-slate-50 border-b border-slate-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         <div className="text-center max-w-3xl mx-auto mb-14">
           <span className="text-xs font-bold text-[#027D9B] tracking-wider uppercase bg-blue-50 border border-blue-200 px-3 py-1 rounded-full">
-            100% Transparency
+            100% Transparency • State-Specific Stamp Duty
           </span>
           <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0A1C37] mt-3 tracking-tight">
             Instant Government Fee & Cost Calculator
           </h2>
           <p className="text-slate-600 mt-2 text-sm sm:text-base">
-            Know exactly what you pay before you start. Clear breakdown between official government statutory fees and professional charges.
+            Know exactly what you pay in <strong>{selectedStateObj.name}</strong> before you start. Clear split between official government fees and professional charges.
           </p>
         </div>
 
@@ -76,20 +96,22 @@ export const CostEstimator = ({ onOpenConsultation }: CostEstimatorProps) => {
           <div className="lg:col-span-7 space-y-6">
             <div>
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                1. Select Legal Structure / Service
+                1. Select Legal Structure / License
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                 {[
                   { id: 'pvt', label: 'Private Limited' },
                   { id: 'llp', label: 'LLP Partnership' },
                   { id: 'opc', label: 'One Person (OPC)' },
+                  { id: 'elec', label: '⚡ Electrical License' },
                   { id: 'fssai', label: 'FSSAI Food License' },
                   { id: 'gst', label: 'GST Registration' },
-                  { id: 'tm', label: 'Trademark (™)' },
+                  { id: 'tm', label: 'Trademark (™)' }
                 ].map((item) => (
                   <button
                     key={item.id}
-                    onClick={() => setEntityType(item.id as any)}
+                    type="button"
+                    onClick={() => setEntityType(item.id as EntityKey)}
                     className={`py-2.5 px-3 rounded-xl text-xs font-bold transition-all border text-center cursor-pointer ${
                       entityType === item.id
                         ? 'bg-[#027D9B] text-white border-[#027D9B] shadow-md'
@@ -105,21 +127,18 @@ export const CostEstimator = ({ onOpenConsultation }: CostEstimatorProps) => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                  2. State of Incorporation
+                  2. State / UT Jurisdiction
                 </label>
                 <select
-                  value={state}
-                  onChange={(e) => setState(e.target.value)}
+                  value={activeStateCode}
+                  onChange={(e) => onStateChange(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-slate-50 focus:ring-2 focus:ring-[#027D9B] outline-none"
                 >
-                  <option value="Odisha">Odisha</option>
-                  <option value="Delhi">Delhi / NCR</option>
-                  <option value="Uttar Pradesh">Uttar Pradesh</option>
-                  <option value="Karnataka">Karnataka</option>
-                  <option value="Maharashtra">Maharashtra</option>
-                  <option value="Telangana">Telangana</option>
-                  <option value="West Bengal">West Bengal</option>
-                  <option value="Other">Other State</option>
+                  {ALL_INDIAN_STATES.map((st) => (
+                    <option key={st.code} value={st.code}>
+                      {st.name} ({st.code})
+                    </option>
+                  ))}
                 </select>
               </div>
 
@@ -132,8 +151,9 @@ export const CostEstimator = ({ onOpenConsultation }: CostEstimatorProps) => {
                     {[2, 3, 4].map((num) => (
                       <button
                         key={num}
+                        type="button"
                         onClick={() => setDirectors(num)}
-                        className={`flex-1 py-2.5 rounded-xl text-xs font-bold border transition-all ${
+                        className={`flex-1 py-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
                           directors === num
                             ? 'bg-[#0A1C37] text-white border-[#0A1C37]'
                             : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
@@ -150,7 +170,7 @@ export const CostEstimator = ({ onOpenConsultation }: CostEstimatorProps) => {
             {/* Optional Bundles */}
             <div>
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                4. Optional Add-ons & Bundles
+                {entityType === 'pvt' || entityType === 'llp' ? '4.' : '3.'} Optional Add-ons & Bundles
               </label>
               <div className="space-y-2">
                 {entityType !== 'gst' && (
@@ -163,7 +183,7 @@ export const CostEstimator = ({ onOpenConsultation }: CostEstimatorProps) => {
                     />
                     <div className="text-xs">
                       <span className="font-bold text-slate-900">Include GSTIN Registration & Setup (+₹499)</span>
-                      <p className="text-slate-500 text-[11px]">Get your business GST-ready immediately after certificate issuance</p>
+                      <p className="text-slate-500 text-[11px]">Get your business GST-ready immediately after approval</p>
                     </div>
                   </label>
                 )}
@@ -177,7 +197,7 @@ export const CostEstimator = ({ onOpenConsultation }: CostEstimatorProps) => {
                       className="w-4 h-4 text-[#027D9B] rounded focus:ring-[#027D9B]"
                     />
                     <div className="text-xs">
-                      <span className="font-bold text-slate-900">Add Brand Trademark (™) Search & Filing (+₹999 prof fee)</span>
+                      <span className="font-bold text-slate-900">Add Brand Trademark (™) Search & Filing (+₹999 prof fee + ₹4,500 govt fee)</span>
                       <p className="text-slate-500 text-[11px]">Protects your brand name from day 1 across India</p>
                     </div>
                   </label>
@@ -192,36 +212,56 @@ export const CostEstimator = ({ onOpenConsultation }: CostEstimatorProps) => {
               <div className="flex items-center justify-between pb-4 border-b border-slate-700 mb-6">
                 <div>
                   <span className="text-[10px] uppercase font-bold tracking-wider text-[#027D9B] bg-sky-950 px-2 py-0.5 rounded">
-                    Itemized Quote
+                    Itemized Quote • {selectedStateObj.name}
                   </span>
-                  <h4 className="text-lg font-bold text-white mt-1">Cost Breakdown</h4>
+                  <h4 className="text-lg font-bold text-white mt-1">{serviceLabels[entityType]}</h4>
                 </div>
                 <Calculator className="w-6 h-6 text-[#027D9B]" />
               </div>
 
               <div className="space-y-3.5 text-xs">
                 <div className="flex items-center justify-between text-slate-300">
-                  <span>Govt. Statutory Fees & Stamp Duty:</span>
-                  <span className="font-semibold text-white">₹{est.govtFee.toLocaleString()}</span>
+                  <span>{selectedStateObj.name} Govt. Fees / Stamp Duty:</span>
+                  <span className="font-semibold text-white">₹{est.govtFee.toLocaleString('en-IN')}</span>
                 </div>
                 <div className="flex items-center justify-between text-slate-300">
                   <span>Bizforgex Professional Charges:</span>
-                  <span className="font-semibold text-white">₹{est.profFee.toLocaleString()}</span>
+                  <span className="font-semibold text-white">₹{est.profFee.toLocaleString('en-IN')}</span>
                 </div>
-                <div className="flex items-center justify-between text-slate-300">
-                  <span>DSC & Director KYC:</span>
-                  <span className="font-semibold text-emerald-400">Included Free</span>
-                </div>
-                <div className="flex items-center justify-between text-slate-300">
-                  <span>PAN, TAN & Bank Resolution:</span>
-                  <span className="font-semibold text-emerald-400">Included Free</span>
-                </div>
+                {isCorporate ? (
+                  <>
+                    <div className="flex items-center justify-between text-slate-300">
+                      <span>DSC & Director KYC Drafting:</span>
+                      <span className="font-semibold text-emerald-400">Included Free</span>
+                    </div>
+                    <div className="flex items-center justify-between text-slate-300">
+                      <span>PAN, TAN & Bank Resolution:</span>
+                      <span className="font-semibold text-emerald-400">Included Free</span>
+                    </div>
+                  </>
+                ) : entityType === 'elec' ? (
+                  <>
+                    <div className="flex items-center justify-between text-slate-300">
+                      <span>Supervisor & Staff Undertakings:</span>
+                      <span className="font-semibold text-emerald-400">Included Free</span>
+                    </div>
+                    <div className="flex items-center justify-between text-slate-300">
+                      <span>STL / NABL Lab Calibration Liaison:</span>
+                      <span className="font-semibold text-emerald-400">Guided</span>
+                    </div>
+                  </>
+                ) : (
+                  <div className="flex items-center justify-between text-slate-300">
+                    <span>Dedicated CA/CS Portal Filing:</span>
+                    <span className="font-semibold text-emerald-400">Included Free</span>
+                  </div>
+                )}
 
                 <div className="pt-4 border-t border-slate-700/80 flex items-baseline justify-between">
                   <span className="text-sm font-bold text-slate-200">Estimated Total:</span>
                   <div className="text-right">
-                    <span className="text-3xl font-black text-white">₹{est.total.toLocaleString()}</span>
-                    <span className="block text-[10px] text-slate-400">*Govt fee subject to state stamp act</span>
+                    <span className="text-3xl font-black text-white">₹{est.total.toLocaleString('en-IN')}</span>
+                    <span className="block text-[10px] text-slate-400">Jurisdiction: {selectedStateObj.rocBench}</span>
                   </div>
                 </div>
               </div>
@@ -229,7 +269,12 @@ export const CostEstimator = ({ onOpenConsultation }: CostEstimatorProps) => {
 
             <div className="mt-8 space-y-3">
               <button
-                onClick={() => onOpenConsultation(`Package: ${entityType.toUpperCase()} - Est ₹${est.total}`)}
+                type="button"
+                onClick={() =>
+                  onOpenConsultation(
+                    `${serviceLabels[entityType]} (${selectedStateObj.name}) — Est. ₹${est.total.toLocaleString('en-IN')}`
+                  )
+                }
                 className="w-full py-3 px-4 rounded-xl font-bold text-xs uppercase tracking-wider text-white bg-[#027D9B] hover:bg-sky-600 transition-all flex items-center justify-center space-x-2 shadow-lg shadow-[#027D9B]/30 cursor-pointer"
               >
                 <span>Lock This Price & Apply</span>

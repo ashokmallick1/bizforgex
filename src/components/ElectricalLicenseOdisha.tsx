@@ -9,68 +9,56 @@ import {
   Building2, 
   PhoneCall
 } from 'lucide-react';
+import { ALL_INDIAN_STATES, DEFAULT_ELECTRICAL_CLASSES } from '../data/stateComplianceData';
 
 interface ElectricalLicenseOdishaProps {
+  activeStateCode: string;
+  onStateChange: (code: string, routeBase?: 'states' | 'electrical-contractor-license') => void;
   onOpenConsultation: (serviceTitle?: string) => void;
 }
 
-export const ElectricalLicenseOdisha = ({ onOpenConsultation }: ElectricalLicenseOdishaProps) => {
+export const ElectricalLicenseOdisha = ({
+  activeStateCode,
+  onStateChange,
+  onOpenConsultation
+}: ElectricalLicenseOdishaProps) => {
   const [selectedClass, setSelectedClass] = useState<'MV' | 'HT' | 'EHT'>('MV');
-  const [activeFaq, setActiveFaq] = useState<number | null>(null);
+  const [activeFaq, setActiveFaq] = useState<number | null>(0);
 
-  const licenseTiers = [
-    {
-      id: 'MV',
-      title: 'Medium Voltage (MV) Contractor License',
-      voltage: 'Up to 650 Volts',
-      govtFee: '₹2,500 - ₹5,000 / 3 yrs',
-      consultingFee: '₹8,499*',
-      staffReq: 'At least 1 SCC Holder (Medium Voltage) + 2 Certified Wiremen (with ELBO permits)',
-      instruments: 'Earth Tester, 500V/1000V Megger (Insulation Tester), Multimeter, Discharge Rods, Rubber Gloves (Tested as per ISS 4770)',
-      idealFor: 'Residential complexes, commercial buildings, retail electrification, street lighting, small industrial wiring'
-    },
-    {
-      id: 'HT',
-      title: 'High Tension (HT) Contractor License',
-      voltage: 'Up to 33,000 Volts (33 kV)',
-      govtFee: '₹6,000 - ₹10,000 / 3 yrs',
-      consultingFee: '₹14,999*',
-      staffReq: 'At least 1 High Voltage SCC Holder + 1 MV Supervisor + 3-4 Certified Wiremen/Linemen',
-      instruments: '5kV Megger, Earth Tester, Phase Sequence Indicator, Tong Tester, Calibrated HV testing gear with STL Bhubaneswar Certificate',
-      idealFor: 'Distribution substations, industrial plants, solar PV plants, transmission lines, government CPWD/PWD tenders'
-    },
-    {
-      id: 'EHT',
-      title: 'Extra High Tension (EHT) License',
-      voltage: 'Above 33 kV (132 kV / 220 kV+)',
-      govtFee: '₹15,000+ / 3 yrs',
-      consultingFee: '₹24,999*',
-      staffReq: 'EHT Supervisor with Degree/Diploma in Electrical Engineering + Team of licensed linemen/cable jointers',
-      instruments: 'Comprehensive high-voltage diagnostic lab instruments with active calibration from recognized test laboratories',
-      idealFor: 'Heavy grid substations (OPTCL / GRIDCO), power plants, large manufacturing units, cross-state transmission networks'
-    }
-  ];
+  const stateData = ALL_INDIAN_STATES.find((s) => s.code === activeStateCode) || ALL_INDIAN_STATES[0];
+  const profile = stateData.electricalProfile;
+
+  const authorityShort = profile?.authorityShort || stateData.electricalBoard;
+  const portal = profile?.portal || 'Respective State e-District / Energy Dept. Portal';
+  const validity = profile?.validity || '3 to 5 Years State Validity';
+  const utilities = profile?.utilities || `${stateData.name} State DISCOMs, Transmission Corp & Govt. PWD Contracts`;
+  const labNote =
+    profile?.labNote ||
+    'Valid calibration and laboratory test certificates from State Testing Laboratories or NABL-accredited labs as per Indian Safety Standards.';
+  const licenseTiers = profile?.classes || DEFAULT_ELECTRICAL_CLASSES(stateData.name, stateData.electricalBoard);
+
+  const featuredStates = ['OD', 'WB', 'MH', 'DL', 'KA', 'TG', 'TN', 'UP'];
 
   const faqs = [
     {
-      q: 'Who issues the Electrical Contractor License in Odisha?',
-      a: 'The Electrical Licensing Board, Odisha (ELBO), operating under the Engineer-in-Chief (Electricity)-cum-Principal Chief Electrical Inspector, Department of Energy, Government of Odisha (Headquartered at Bhubaneswar), issues and regulates all electrical contractor licenses and supervisor competency certificates.'
+      q: `Who issues the Electrical Contractor License in ${stateData.name}?`,
+      a: `In ${stateData.name}, electrical contractor licenses, supervisor competency certificates, and wireman permits are issued and regulated by ${authorityShort} through ${portal}.`
     },
     {
       q: 'Is an Electrical Supervisor Certificate mandatory to get a Contractor License?',
-      a: 'Yes. Under ELBO regulations and Central Electricity Authority (CEA) guidelines, an electrical contractor firm cannot operate without employing at least one certified Supervisor Certificate of Competency (SCC) holder and certified wiremen on full-time terms with exclusive non-conflict undertakings.'
+      a: 'Yes. Under Central Electricity Authority (CEA) safety regulations and state licensing board rules, a firm must employ at least one certified Supervisor Certificate of Competency (SCC) holder and licensed wiremen with exclusive employment undertakings.'
     },
     {
-      q: 'Where do testing instruments (Megger & Earth Tester) need to be tested?',
-      a: 'Testing instruments must possess active calibration and test certificates. In Odisha, testing is conducted at the State Testing Laboratory (STL), Bhubaneswar, or NABL-accredited laboratories, confirming compliance with relevant Indian Standards (ISS).'
+      q: `Where do testing instruments (Megger & Earth Tester) need to be tested in ${stateData.name}?`,
+      a: labNote
     },
     {
-      q: 'How long does it take to obtain the ELBO Electrical Contractor License?',
-      a: 'Once all documents, employee undertakings, instrument calibration reports, and bank solvency/safety certificates are assembled and filed on the eicelectricityodisha.nic.in portal, scrutiny and issuance typically take 20 to 30 working days.'
+      q: 'How long does it take to obtain the Electrical Contractor License?',
+      a: `Once KYC documents, technical staff undertakings, instrument calibration reports, and bank solvency certificates are submitted via ${portal}, scrutiny and license grant typically take 20 to 30 working days.`
     },
     {
-      q: 'Can Bizforgex help if we do not currently have qualified supervisors or calibrated tools?',
-      a: 'Yes! Bizforgex assists you with complete liaison: staffing compliance guidance, instrument sourcing & calibration coordination with test laboratories, drafting notarized undertakings, and end-to-end portal submission with ELBO.'
+      q: 'Can Bizforgex assist if we do not yet have calibrated tools or complete paperwork?',
+      a: `Yes! Bizforgex handles end-to-end documentation in ${stateData.name}: staffing eligibility review, NABL/State lab calibration coordination, notarized affidavits, treasury challan payment, and inspectorate follow-up.`
     }
   ];
 
@@ -78,21 +66,46 @@ export const ElectricalLicenseOdisha = ({ onOpenConsultation }: ElectricalLicens
     <section id="odisha-electrical-license" className="py-20 bg-white border-b border-slate-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
-        {/* Top Header Badge */}
-        <div className="text-center max-w-3xl mx-auto mb-14">
+        {/* Top Header Badge & Quick State Selector */}
+        <div className="text-center max-w-3xl mx-auto mb-10">
           <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold uppercase tracking-wider mb-3">
             <Zap className="w-4 h-4 text-amber-600" />
-            <span>State Regulatory Approval • Odisha ELBO</span>
+            <span>State Regulatory Approval • {stateData.name} Electrical Board</span>
           </div>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-[#0A1C37] tracking-tight">
-            Odisha Electrical Contractor License <span className="text-[#027D9B]">(ELBO)</span>
+            {stateData.name} Electrical Contractor License
           </h2>
           <p className="text-slate-600 mt-4 text-base sm:text-lg leading-relaxed">
-            Get your Class MV, HT, or EHT Electrical Contractor License issued by the <strong>Electrical Licensing Board, Odisha (Department of Energy, Bhubaneswar)</strong> with zero application rejection risk.
+            Get your Class MV / HT / EHT Electrical Contractor License issued by <strong>{authorityShort}</strong> with zero rejection risk.
           </p>
+
+          {/* Featured State Switcher for Electrical Licenses */}
+          <div className="flex flex-wrap items-center justify-center gap-2 mt-6">
+            {featuredStates.map((code) => {
+              const st = ALL_INDIAN_STATES.find((s) => s.code === code);
+              if (!st) return null;
+              return (
+                <a
+                  key={st.code}
+                  href={`/electrical-contractor-license/${st.slug}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onStateChange(st.code, 'electrical-contractor-license');
+                  }}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
+                    activeStateCode === st.code
+                      ? 'bg-[#0A1C37] text-white border-[#0A1C37] shadow-sm'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                  }`}
+                >
+                  {st.name}
+                </a>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Highlight Grid (Key Authority & Requirements) */}
+        {/* Highlight Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
           <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 shadow-sm flex items-start space-x-4">
             <div className="w-12 h-12 rounded-xl bg-blue-100/70 text-[#027D9B] flex items-center justify-center flex-shrink-0">
@@ -101,7 +114,7 @@ export const ElectricalLicenseOdisha = ({ onOpenConsultation }: ElectricalLicens
             <div>
               <h3 className="font-bold text-slate-900 text-base">Governing Authority</h3>
               <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                Engineer-in-Chief-cum-Principal Chief Electrical Inspector, <strong>ELBO Bhubaneswar, Odisha</strong>.
+                <strong>{authorityShort}</strong> ({portal}).
               </p>
             </div>
           </div>
@@ -113,7 +126,7 @@ export const ElectricalLicenseOdisha = ({ onOpenConsultation }: ElectricalLicens
             <div>
               <h3 className="font-bold text-slate-900 text-base">License Validity</h3>
               <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                Standard <strong>3 Years Validity</strong> across Odisha with hassle-free annual renewal & endorsement support.
+                Standard <strong>{validity}</strong> across {stateData.name} with hassle-free renewal & endorsement support.
               </p>
             </div>
           </div>
@@ -125,7 +138,7 @@ export const ElectricalLicenseOdisha = ({ onOpenConsultation }: ElectricalLicens
             <div>
               <h3 className="font-bold text-slate-900 text-base">Tender Eligibility</h3>
               <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                Mandatory for bidding on <strong>TPCODL, TPNODL, TPSODL, TPWODL, OPTCL</strong>, and government PWD contracts.
+                Mandatory for bidding on <strong>{utilities}</strong>.
               </p>
             </div>
           </div>
@@ -135,14 +148,15 @@ export const ElectricalLicenseOdisha = ({ onOpenConsultation }: ElectricalLicens
         <div className="mb-16">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-slate-200 mb-8 gap-4">
             <div>
-              <h3 className="text-2xl font-bold text-slate-900">Choose Your Contractor License Class</h3>
-              <p className="text-sm text-slate-500 mt-1">Select your voltage capacity to inspect requirements and transparent pricing.</p>
+              <h3 className="text-2xl font-bold text-slate-900">Choose Your Contractor License Class ({stateData.name})</h3>
+              <p className="text-sm text-slate-500 mt-1">Select your voltage capacity to inspect staff mandates and transparent pricing.</p>
             </div>
             
             <div className="inline-flex p-1.5 bg-slate-100 rounded-xl border border-slate-200">
               {(['MV', 'HT', 'EHT'] as const).map((tier) => (
                 <button
                   key={tier}
+                  type="button"
                   onClick={() => setSelectedClass(tier)}
                   className={`px-5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     selectedClass === tier
@@ -156,7 +170,6 @@ export const ElectricalLicenseOdisha = ({ onOpenConsultation }: ElectricalLicens
             </div>
           </div>
 
-          {/* Detailed Tier Display */}
           {licenseTiers
             .filter((t) => t.id === selectedClass)
             .map((tier) => (
@@ -168,7 +181,7 @@ export const ElectricalLicenseOdisha = ({ onOpenConsultation }: ElectricalLicens
                       <span>Voltage Rating: {tier.voltage}</span>
                     </div>
 
-                    <h4 className="text-3xl font-extrabold text-white tracking-tight">
+                    <h4 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
                       {tier.title}
                     </h4>
 
@@ -196,7 +209,8 @@ export const ElectricalLicenseOdisha = ({ onOpenConsultation }: ElectricalLicens
                     </div>
 
                     <button
-                      onClick={() => onOpenConsultation(`Odisha Electrical License - Class ${tier.id}`)}
+                      type="button"
+                      onClick={() => onOpenConsultation(`${stateData.name} Electrical License - Class ${tier.id}`)}
                       className="w-full py-3.5 px-6 rounded-xl font-bold bg-[#027D9B] hover:bg-sky-500 text-white transition-all shadow-lg flex items-center justify-center space-x-2 text-sm cursor-pointer"
                     >
                       <span>Apply for Class {tier.id}</span>
@@ -204,13 +218,13 @@ export const ElectricalLicenseOdisha = ({ onOpenConsultation }: ElectricalLicens
                     </button>
 
                     <a
-                      href="https://wa.me/918920544114?text=Hi%20Bizforgex%2C%20I%20need%20assistance%20with%20Odisha%20Electrical%20Contractor%20License%20(ELBO)."
+                      href={`https://wa.me/918920544114?text=${encodeURIComponent(`Hi Bizforgex, I need assistance with ${stateData.name} Electrical Contractor License (Class ${tier.id}).`)}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center space-x-1.5 text-xs text-emerald-400 hover:text-emerald-300 font-semibold"
                     >
                       <PhoneCall className="w-3.5 h-3.5" />
-                      <span>Speak with Odisha Licensing Expert</span>
+                      <span>Speak with {stateData.name} Licensing Expert</span>
                     </a>
                   </div>
                 </div>
@@ -218,20 +232,20 @@ export const ElectricalLicenseOdisha = ({ onOpenConsultation }: ElectricalLicens
             ))}
         </div>
 
-        {/* Mandatory Checklist for Odisha ELBO */}
+        {/* Mandatory Checklist */}
         <div className="bg-slate-50 rounded-3xl p-8 sm:p-10 border border-slate-200 mb-16">
           <h3 className="text-2xl font-bold text-[#0A1C37] mb-6">
-            Essential Documents Required for ELBO Odisha Filing
+            Essential Documents Required for {stateData.name} Electrical Filing
           </h3>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-2">
               <div className="flex items-center space-x-2 text-[#027D9B] font-bold text-sm">
                 <FileText className="w-4 h-4" />
-                <span>1. Business Establishment Proof</span>
+                <span>1. Business & Trade Proof</span>
               </div>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Certificate of Incorporation / Partnership Deed / MSME Udyam, registered office rent agreement, and commercial electricity bill.
+                Certificate of Incorporation / Partnership Deed / Trade License specifying Electrical Contractor work, plus registered office utility proof.
               </p>
             </div>
 
@@ -241,7 +255,7 @@ export const ElectricalLicenseOdisha = ({ onOpenConsultation }: ElectricalLicens
                 <span>2. Tax & Bank Solvency</span>
               </div>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Firm PAN Card, active GST Registration Certificate, and Bank Solvency Certificate from a scheduled bank in Odisha.
+                Firm PAN Card, active GST Registration Certificate, and Bank Solvency Certificate from a scheduled bank in {stateData.name}.
               </p>
             </div>
 
@@ -251,7 +265,7 @@ export const ElectricalLicenseOdisha = ({ onOpenConsultation }: ElectricalLicens
                 <span>3. Supervisor & Wireman Permits</span>
               </div>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Original SCC (Supervisor Competency Certificate) and valid Workman Permits issued by the Electrical Licensing Board, Odisha.
+                Valid Supervisor Competency Certificate (SCC) and Workman Permits recognized by {stateData.electricalBoard}.
               </p>
             </div>
 
@@ -261,7 +275,7 @@ export const ElectricalLicenseOdisha = ({ onOpenConsultation }: ElectricalLicens
                 <span>4. Employment Undertakings</span>
               </div>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Signed non-conflict declaration affidavits confirming staff are employed full-time and not engaged in any other firm.
+                Signed non-conflict declaration affidavits confirming technical staff are employed full-time and not mapped elsewhere.
               </p>
             </div>
 
@@ -271,17 +285,17 @@ export const ElectricalLicenseOdisha = ({ onOpenConsultation }: ElectricalLicens
                 <span>5. Instrument Purchase Invoices</span>
               </div>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Invoices for Earth Resistance Tester, Insulation Megger, Multimeters, safety belts, and industrial rubber gloves.
+                Tax invoices for Earth Resistance Tester, Insulation Megger, Multimeters, safety belts, and industrial rubber gloves.
               </p>
             </div>
 
             <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-2">
               <div className="flex items-center space-x-2 text-[#027D9B] font-bold text-sm">
                 <FileText className="w-4 h-4" />
-                <span>6. Test Certificates (STL Bhubaneswar)</span>
+                <span>6. Calibration & Lab Reports</span>
               </div>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Valid calibration and laboratory test certificates from State Testing Laboratory (Bhubaneswar) as per Indian Safety Standards.
+                {labNote}
               </p>
             </div>
           </div>
@@ -290,33 +304,33 @@ export const ElectricalLicenseOdisha = ({ onOpenConsultation }: ElectricalLicens
         {/* Step-by-Step Working Process */}
         <div className="mb-16">
           <div className="text-center max-w-2xl mx-auto mb-10">
-            <h3 className="text-2xl font-bold text-[#0A1C37]">How Bizforgex Obtains Your License</h3>
-            <p className="text-slate-600 text-sm mt-1">4-step streamlined facilitation with Odisha state authorities</p>
+            <h3 className="text-2xl font-bold text-[#0A1C37]">How Bizforgex Obtains Your {stateData.name} License</h3>
+            <p className="text-slate-600 text-sm mt-1">4-step streamlined facilitation with state electrical authorities</p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             <div className="bg-white p-6 rounded-2xl border border-slate-200 text-center space-y-3">
               <div className="w-10 h-10 rounded-full bg-blue-100 text-[#027D9B] font-black text-sm flex items-center justify-center mx-auto">1</div>
               <h4 className="font-bold text-slate-900 text-sm">Eligibility & Staff Verification</h4>
-              <p className="text-xs text-slate-500">We inspect your supervisor certificates and wireman permits to ensure compliance with ELBO quotas.</p>
+              <p className="text-xs text-slate-500">We inspect supervisor certificates and wireman permits to satisfy {stateData.name} board quotas.</p>
             </div>
 
             <div className="bg-white p-6 rounded-2xl border border-slate-200 text-center space-y-3">
               <div className="w-10 h-10 rounded-full bg-blue-100 text-[#027D9B] font-black text-sm flex items-center justify-center mx-auto">2</div>
-              <h4 className="font-bold text-slate-900 text-sm">Instrument & STL Testing</h4>
-              <p className="text-xs text-slate-500">Coordination for instrument calibration and test report issuance from testing laboratories in Bhubaneswar.</p>
+              <h4 className="font-bold text-slate-900 text-sm">Instrument & Lab Testing</h4>
+              <p className="text-xs text-slate-500">Coordination for instrument calibration and test report issuance from accredited testing laboratories.</p>
             </div>
 
             <div className="bg-white p-6 rounded-2xl border border-slate-200 text-center space-y-3">
               <div className="w-10 h-10 rounded-full bg-blue-100 text-[#027D9B] font-black text-sm flex items-center justify-center mx-auto">3</div>
-              <h4 className="font-bold text-slate-900 text-sm">Online ELBO Portal Filing</h4>
-              <p className="text-xs text-slate-500">Complete application submission on official government portals with treasury challan fee receipts.</p>
+              <h4 className="font-bold text-slate-900 text-sm">Online Portal & Challan Filing</h4>
+              <p className="text-xs text-slate-500">Complete submission on {portal} with statutory treasury challan receipts.</p>
             </div>
 
             <div className="bg-white p-6 rounded-2xl border border-slate-200 text-center space-y-3">
               <div className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-600 font-black text-sm flex items-center justify-center mx-auto">4</div>
               <h4 className="font-bold text-slate-900 text-sm">Inspection & License Grant</h4>
-              <p className="text-xs text-slate-500">Liaison with the Electrical Inspectorate for verification and dispatch of the 3-Year Contractor License.</p>
+              <p className="text-xs text-slate-500">Liaison with the Electrical Inspectorate for verification and dispatch of your Contractor License.</p>
             </div>
           </div>
         </div>
@@ -324,15 +338,16 @@ export const ElectricalLicenseOdisha = ({ onOpenConsultation }: ElectricalLicens
         {/* FAQs Section */}
         <div className="max-w-3xl mx-auto mb-14">
           <h3 className="text-2xl font-bold text-[#0A1C37] text-center mb-6">
-            Frequently Asked Questions
+            {stateData.name} Electrical License FAQs
           </h3>
 
           <div className="space-y-3">
             {faqs.map((faq, index) => (
               <div key={index} className="border border-slate-200 rounded-xl overflow-hidden bg-slate-50/50">
                 <button
+                  type="button"
                   onClick={() => setActiveFaq(activeFaq === index ? null : index)}
-                  className="w-full text-left p-4.5 font-bold text-slate-800 text-sm flex items-center justify-between hover:bg-slate-100 transition-colors"
+                  className="w-full text-left p-4.5 font-bold text-slate-800 text-sm flex items-center justify-between hover:bg-slate-100 transition-colors cursor-pointer"
                 >
                   <span>{faq.q}</span>
                   <span className="text-lg text-[#027D9B] ml-2 font-black">{activeFaq === index ? '−' : '+'}</span>
@@ -351,22 +366,23 @@ export const ElectricalLicenseOdisha = ({ onOpenConsultation }: ElectricalLicens
         <div className="bg-gradient-to-r from-[#027D9B] to-[#0A1C37] rounded-3xl p-8 sm:p-12 text-white flex flex-col md:flex-row items-center justify-between shadow-xl gap-6">
           <div className="space-y-2 text-center md:text-left">
             <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-              Ready to Apply for your Odisha Electrical License?
+              Ready to Apply for your {stateData.name} Electrical License?
             </h3>
             <p className="text-sky-200 text-sm max-w-xl">
-              Talk directly to our Bhubaneswar legal and compliance team for documentation review, instrument testing, and fast-track submission.
+              Talk directly to our licensing and compliance team for documentation review, instrument testing, and fast-track portal submission.
             </p>
           </div>
 
           <div className="flex flex-col sm:flex-row gap-3">
             <button
-              onClick={() => onOpenConsultation('Odisha Electrical Contractor License (ELBO)')}
+              type="button"
+              onClick={() => onOpenConsultation(`${stateData.name} Electrical Contractor License`)}
               className="px-6 py-3.5 rounded-xl font-bold bg-white text-[#0A1C37] hover:bg-slate-100 transition-all shadow-md text-sm cursor-pointer whitespace-nowrap"
             >
               Get Free Eligibility Check
             </button>
             <a
-              href="https://wa.me/918920544114?text=Hi%20Bizforgex%2C%20I%20want%20to%20apply%20for%20Electrical%20Contractor%20License%20in%20Odisha."
+              href={`https://wa.me/918920544114?text=${encodeURIComponent(`Hi Bizforgex, I want to apply for an Electrical Contractor License in ${stateData.name}.`)}`}
               target="_blank"
               rel="noopener noreferrer"
               className="px-6 py-3.5 rounded-xl font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition-all shadow-md text-sm flex items-center justify-center space-x-2 whitespace-nowrap"

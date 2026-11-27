@@ -1,28 +1,27 @@
 import { useState } from 'react';
 import { ArrowRight, ShieldCheck, CheckCircle2, Zap, Sparkles, Building2, Award, Clock } from 'lucide-react';
 import { STATS } from '../data/servicesData';
+import type { StateComplianceData } from '../data/stateComplianceData';
 
 interface HeroProps {
-  onOpenConsultation: () => void;
-  onSelectService: (serviceId: string) => void;
+  activeState: StateComplianceData;
+  onQuickApply: (serviceId: string, mobileNum: string) => void;
 }
 
-export const Hero = ({ onOpenConsultation, onSelectService }: HeroProps) => {
+export const Hero = ({ activeState, onQuickApply }: HeroProps) => {
   const [quickEntity, setQuickEntity] = useState('pvt-ltd');
   const [mobileNum, setMobileNum] = useState('');
-  const [submitted, setSubmitted] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
 
   const handleQuickSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (mobileNum) {
-      setSubmitted(true);
-      setTimeout(() => {
-        setSubmitted(false);
-        setMobileNum('');
-        onSelectService(quickEntity);
-        onOpenConsultation();
-      }, 1000);
+    const cleaned = mobileNum.replace(/\D/g, '').slice(-10);
+    if (cleaned.length !== 10) {
+      setErrorMsg('Enter a valid 10-digit mobile number.');
+      return;
     }
+    setErrorMsg('');
+    onQuickApply(quickEntity, cleaned);
   };
 
   return (
@@ -39,19 +38,19 @@ export const Hero = ({ onOpenConsultation, onSelectService }: HeroProps) => {
           <div className="lg:col-span-7 space-y-6">
             <div className="inline-flex items-center space-x-2 px-3 py-1.5 rounded-full bg-blue-100/80 border border-blue-200 text-blue-800 text-xs font-semibold">
               <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-              <span>Premium Business Management & Compliance Platform</span>
+              <span>Pan-India Corporate & Licensing Platform • Active Desk: {activeState.name}</span>
             </div>
 
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 tracking-tight leading-[1.15]">
               Empower Your Business: <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-sky-600">
-                Compliance & Management
+                Compliance & Licensing
               </span> <br />
-              Made Easy With Us.
+              Made Easy Across India.
             </h1>
 
             <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
-              Launch and grow your business with confidence. <strong>Bizforgex</strong> offers end-to-end business registration, licensing, tax compliance, trademark registration, GST, FSSAI, ISO certifications, and government approvals—all handled by experienced professionals with transparent pricing and 100% online support.
+              Launch and scale with confidence across all 28 States & 8 UTs. <strong>Bizforgex</strong> delivers end-to-end Company Registration, State Electrical Contractor Licenses ({activeState.electricalBoard}), GST, FSSAI, Trademark, ISO & BIS approvals—100% online with transparent government fees.
             </p>
 
             {/* Checklist points */}
@@ -62,7 +61,7 @@ export const Hero = ({ onOpenConsultation, onSelectService }: HeroProps) => {
               </div>
               <div className="flex items-center space-x-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-                <span>Dedicated Relationship Manager</span>
+                <span>Dedicated CA/CS Relationship Manager</span>
               </div>
               <div className="flex items-center space-x-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
@@ -70,7 +69,7 @@ export const Hero = ({ onOpenConsultation, onSelectService }: HeroProps) => {
               </div>
               <div className="flex items-center space-x-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-                <span>Zero Hidden Consultation Costs</span>
+                <span>All 28 States & 8 Union Territories</span>
               </div>
             </div>
           </div>
@@ -85,7 +84,7 @@ export const Hero = ({ onOpenConsultation, onSelectService }: HeroProps) => {
 
               <div className="mb-6">
                 <h3 className="text-xl font-bold text-slate-900">Get Instant Consultation</h3>
-                <p className="text-xs text-slate-500 mt-1">Avail consultation from our seasoned legal consultants for expert support.</p>
+                <p className="text-xs text-slate-500 mt-1">Avail expert consultation for {activeState.name} & Pan-India filings.</p>
               </div>
 
               <form onSubmit={handleQuickSubmit} className="space-y-4">
@@ -96,7 +95,7 @@ export const Hero = ({ onOpenConsultation, onSelectService }: HeroProps) => {
                     onChange={(e) => setQuickEntity(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-slate-50/50"
                   >
-                    <option value="odisha-electrical-license">⚡ Odisha Electrical License (ELBO) - New / Renewal</option>
+                    <option value="odisha-electrical-license">⚡ State Electrical Contractor License (ELBO / CEI)</option>
                     <option value="pvt-ltd">Company Registration in India (₹1,499*)</option>
                     <option value="llp">LLP Registration Online (₹2,499*)</option>
                     <option value="opc">One Person Company Registration (₹1,499*)</option>
@@ -118,12 +117,17 @@ export const Hero = ({ onOpenConsultation, onSelectService }: HeroProps) => {
                     <input
                       type="tel"
                       required
+                      inputMode="numeric"
                       placeholder="Enter 10-digit mobile number"
                       value={mobileNum}
-                      onChange={(e) => setMobileNum(e.target.value)}
+                      onChange={(e) => {
+                        setMobileNum(e.target.value);
+                        if (errorMsg) setErrorMsg('');
+                      }}
                       className="w-full pl-12 pr-4 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
                     />
                   </div>
+                  {errorMsg && <p className="text-[11px] text-red-600 mt-1">{errorMsg}</p>}
                 </div>
 
                 <div className="text-[11px] text-slate-500 flex items-center space-x-1.5">
@@ -133,27 +137,17 @@ export const Hero = ({ onOpenConsultation, onSelectService }: HeroProps) => {
 
                 <button
                   type="submit"
-                  disabled={submitted}
                   className="w-full py-3 px-4 rounded-xl font-bold text-white bg-blue-600 hover:bg-blue-700 active:scale-[0.99] transition-all shadow-lg shadow-blue-600/30 flex items-center justify-center space-x-2 cursor-pointer"
                 >
-                  {submitted ? (
-                    <span className="flex items-center space-x-1.5">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-300" />
-                      <span>Request Received! Calling you...</span>
-                    </span>
-                  ) : (
-                    <>
-                      <span>Start Application Now</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </>
-                  )}
+                  <span>Start Application Now</span>
+                  <ArrowRight className="w-4 h-4" />
                 </button>
               </form>
 
               <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
                 <span>Need immediate support?</span>
                 <a
-                  href="https://wa.me/918920544114?text=Hi%20Bizforgex%2C%20I%20want%20to%20register%20my%20business."
+                  href={`https://wa.me/918920544114?text=${encodeURIComponent(`Hi Bizforgex, I want to register my business in ${activeState.name}.`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-bold text-emerald-600 hover:text-emerald-700 flex items-center space-x-1"
@@ -166,7 +160,7 @@ export const Hero = ({ onOpenConsultation, onSelectService }: HeroProps) => {
 
         </div>
 
-        {/* Highlighted Stat Cards Bar (Matches Lincenzo Stats) */}
+        {/* Highlighted Stat Cards Bar */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-6 pt-4 border-t border-slate-200">
           {STATS.map((stat, i) => (
             <div key={i} className="bg-white rounded-xl p-4 sm:p-5 border border-slate-200 shadow-sm flex items-center space-x-3.5 sm:space-x-4">

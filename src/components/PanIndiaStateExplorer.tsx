@@ -13,20 +13,25 @@ import {
 import { ALL_INDIAN_STATES, PAN_INDIA_SERVICES_MATRIX } from '../data/stateComplianceData';
 
 interface PanIndiaStateExplorerProps {
+  activeStateCode: string;
+  onStateChange: (code: string, routeBase?: 'states' | 'electrical-contractor-license') => void;
   onOpenConsultation: (serviceTitle?: string) => void;
 }
 
-export const PanIndiaStateExplorer = ({ onOpenConsultation }: PanIndiaStateExplorerProps) => {
-  const [selectedStateCode, setSelectedStateCode] = useState('OD');
+export const PanIndiaStateExplorer = ({
+  activeStateCode,
+  onStateChange,
+  onOpenConsultation
+}: PanIndiaStateExplorerProps) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<number>(0);
 
-  const selectedState = ALL_INDIAN_STATES.find(s => s.code === selectedStateCode) || ALL_INDIAN_STATES[0];
+  const selectedState = ALL_INDIAN_STATES.find((s) => s.code === activeStateCode) || ALL_INDIAN_STATES[0];
 
-  const filteredStates = ALL_INDIAN_STATES.filter(s => 
-    s.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
+  const filteredStates = ALL_INDIAN_STATES.filter((s) =>
+    s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
     s.capital.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    s.keyIndustrialHubs.some(h => h.toLowerCase().includes(searchQuery.toLowerCase()))
+    s.keyIndustrialHubs.some((h) => h.toLowerCase().includes(searchQuery.toLowerCase()))
   );
 
   return (
@@ -43,7 +48,7 @@ export const PanIndiaStateExplorer = ({ onOpenConsultation }: PanIndiaStateExplo
             State-Wise Compliance & Licensing Directory
           </h2>
           <p className="text-slate-600 mt-4 text-base sm:text-lg leading-relaxed">
-            Bizforgex provides dedicated liaison with local ROC Benches, State Electrical Boards, Labor Inspectorates, and State Pollution Control Boards across every Indian state.
+            Bizforgex provides dedicated liaison with local ROC Benches, State Electrical Boards, Labor Inspectorates, and State Pollution Control Boards across all 36 Indian states and union territories.
           </p>
         </div>
 
@@ -53,9 +58,11 @@ export const PanIndiaStateExplorer = ({ onOpenConsultation }: PanIndiaStateExplo
             <div>
               <h3 className="text-xl font-bold text-slate-900 flex items-center space-x-2">
                 <MapPin className="w-5 h-5 text-[#027D9B]" />
-                <span>Select Your State of Operation</span>
+                <span>Select Your State / UT of Operation ({ALL_INDIAN_STATES.length} Jurisdictions)</span>
               </h3>
-              <p className="text-xs text-slate-500 mt-0.5">Explore jurisdiction-specific ROC rules, electrical licenses, and local clearances.</p>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Switching state syncs ROC jurisdiction, Electrical Licensing Board details, and Stamp Duty estimation below.
+              </p>
             </div>
 
             {/* Quick State Search */}
@@ -63,7 +70,7 @@ export const PanIndiaStateExplorer = ({ onOpenConsultation }: PanIndiaStateExplo
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
-                placeholder="Search state or city..."
+                placeholder="Search state or city (e.g. Kolkata)..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-10 pr-4 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#027D9B] bg-slate-50"
@@ -71,22 +78,31 @@ export const PanIndiaStateExplorer = ({ onOpenConsultation }: PanIndiaStateExplo
             </div>
           </div>
 
-          {/* State Pills Grid */}
-          <div className="flex flex-wrap gap-2 pt-6 max-h-48 overflow-y-auto scrollbar-thin">
+          {/* Real Crawlable SEO Links for All 36 States & UTs */}
+          <div className="flex flex-wrap gap-2 pt-6 max-h-52 overflow-y-auto">
             {filteredStates.map((st) => (
-              <button
+              <a
                 key={st.code}
-                onClick={() => setSelectedStateCode(st.code)}
+                href={`/states/${st.slug}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onStateChange(st.code, 'states');
+                }}
                 className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center space-x-1.5 ${
-                  selectedStateCode === st.code
+                  activeStateCode === st.code
                     ? 'bg-[#027D9B] text-white shadow-md shadow-[#027D9B]/30'
                     : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 }`}
               >
                 <span>{st.name}</span>
-                {st.code === 'OD' && <span className="text-[10px] bg-amber-400 text-slate-900 px-1.5 py-0.2 rounded font-black">HQ</span>}
-              </button>
+                {st.code === 'OD' && (
+                  <span className="text-[10px] bg-amber-400 text-slate-900 px-1.5 py-0.2 rounded font-black">HQ</span>
+                )}
+              </a>
             ))}
+            {filteredStates.length === 0 && (
+              <p className="text-xs text-slate-500 py-2">No matching state or industrial city found for "{searchQuery}".</p>
+            )}
           </div>
 
           {/* Active State Profile Banner */}
@@ -94,11 +110,13 @@ export const PanIndiaStateExplorer = ({ onOpenConsultation }: PanIndiaStateExplo
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
               
               <div className="lg:col-span-8 space-y-4">
-                <div className="flex items-center space-x-3">
+                <div className="flex flex-wrap items-center gap-3">
                   <span className="px-3 py-1 rounded-md bg-blue-500/20 text-sky-300 text-xs font-bold border border-sky-400/30">
-                    State Jurisdiction: {selectedState.name} ({selectedState.code})
+                    {selectedState.type}: {selectedState.name} ({selectedState.code})
                   </span>
-                  <span className="text-xs text-slate-400">Capital: <strong>{selectedState.capital}</strong></span>
+                  <span className="text-xs text-slate-400">
+                    Capital: <strong className="text-slate-200">{selectedState.capital}</strong>
+                  </span>
                 </div>
 
                 <h3 className="text-2xl sm:text-3xl font-black text-white">
@@ -120,24 +138,47 @@ export const PanIndiaStateExplorer = ({ onOpenConsultation }: PanIndiaStateExplo
                   </div>
                 </div>
 
-                <div className="pt-2 text-xs text-sky-200">
+                <div className="pt-2 text-xs text-sky-200 space-y-2">
                   <p><strong>Stamp Duty & Regulatory Profile:</strong> {selectedState.stampDutyNote}</p>
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {selectedState.popularServices.map((svc, idx) => (
+                      <span key={idx} className="inline-flex items-center space-x-1 bg-slate-800/80 border border-slate-700 px-2.5 py-1 rounded-lg text-[11px] text-slate-200">
+                        <CheckCircle2 className="w-3 h-3 text-emerald-400 flex-shrink-0" />
+                        <span>{svc}</span>
+                      </span>
+                    ))}
+                  </div>
                 </div>
               </div>
 
               {/* State Action Box */}
-              <div className="lg:col-span-4 bg-white/10 backdrop-blur-md rounded-xl p-5 border border-white/20 text-center space-y-3">
-                <p className="text-xs text-sky-200 font-semibold uppercase tracking-wider">Fast-Track State Filing</p>
-                <div className="space-y-1">
-                  {selectedState.popularServices.slice(0, 3).map((svc, i) => (
-                    <div key={i} className="text-left text-[11px] text-slate-200 flex items-center space-x-1.5 truncate">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
-                      <span className="truncate">{svc}</span>
-                    </div>
-                  ))}
+              <div className="lg:col-span-4 bg-white/10 backdrop-blur-md rounded-xl p-5 border border-white/20 space-y-4">
+                <div>
+                  <p className="text-[11px] text-sky-200 font-semibold uppercase tracking-wider">Fast-Track State Desk</p>
+                  <h4 className="text-lg font-bold text-white mt-0.5">{selectedState.name} Starting Fees</h4>
+                </div>
+
+                <div className="space-y-1.5 text-xs text-slate-300">
+                  <div className="flex items-center justify-between py-1 border-b border-slate-700/50">
+                    <span>ROC Incorporation</span>
+                    <span className="font-bold text-white">From ₹1,499*</span>
+                  </div>
+                  <div className="flex items-center justify-between py-1 border-b border-slate-700/50">
+                    <span>Electrical Contractor License</span>
+                    <span className="font-bold text-white">From ₹8,499*</span>
+                  </div>
+                  <div className="flex items-center justify-between py-1 border-b border-slate-700/50">
+                    <span>Trade License / Shop Act</span>
+                    <span className="font-bold text-white">From ₹1,199*</span>
+                  </div>
+                  <div className="flex items-center justify-between py-1">
+                    <span>FSSAI / Pollution Clearance</span>
+                    <span className="font-bold text-white">From ₹999*</span>
+                  </div>
                 </div>
 
                 <button
+                  type="button"
                   onClick={() => onOpenConsultation(`${selectedState.name} Business & Licensing Filing`)}
                   className="w-full py-2.5 px-4 rounded-xl font-bold bg-[#027D9B] hover:bg-sky-500 text-white transition-all shadow-md flex items-center justify-center space-x-2 text-xs cursor-pointer"
                 >
@@ -149,10 +190,10 @@ export const PanIndiaStateExplorer = ({ onOpenConsultation }: PanIndiaStateExplo
                   href={`https://wa.me/918920544114?text=Hi%20Bizforgex%2C%20I%20need%20assistance%20with%20company%20registration%20and%20licensing%20in%20${encodeURIComponent(selectedState.name)}.`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center space-x-1 text-[11px] text-emerald-300 hover:text-emerald-200 font-semibold"
+                  className="w-full py-2 rounded-xl font-semibold bg-emerald-600/80 hover:bg-emerald-600 text-white transition-all text-[11px] flex items-center justify-center space-x-1.5"
                 >
-                  <PhoneCall className="w-3 h-3" />
-                  <span>WhatsApp State Advisor</span>
+                  <PhoneCall className="w-3.5 h-3.5" />
+                  <span>WhatsApp {selectedState.name} Advisor</span>
                 </a>
               </div>
 
@@ -161,7 +202,7 @@ export const PanIndiaStateExplorer = ({ onOpenConsultation }: PanIndiaStateExplo
         </div>
 
         {/* Master Catalog of All Services Pan-India */}
-        <div className="mb-14">
+        <div>
           <div className="text-center max-w-2xl mx-auto mb-10">
             <span className="text-xs font-bold text-[#027D9B] tracking-wider uppercase bg-blue-50 border border-blue-200 px-3 py-1 rounded-full">
               Full Services Catalog
@@ -179,6 +220,7 @@ export const PanIndiaStateExplorer = ({ onOpenConsultation }: PanIndiaStateExplo
             {PAN_INDIA_SERVICES_MATRIX.map((cat, idx) => (
               <button
                 key={idx}
+                type="button"
                 onClick={() => setActiveCategory(idx)}
                 className={`px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
                   activeCategory === idx
@@ -191,7 +233,7 @@ export const PanIndiaStateExplorer = ({ onOpenConsultation }: PanIndiaStateExplo
             ))}
           </div>
 
-          {/* Active Category Services Table / Cards */}
+          {/* Active Category Services Grid */}
           <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-xl">
             <div className="mb-6">
               <h4 className="text-xl font-bold text-[#0A1C37]">
@@ -227,8 +269,10 @@ export const PanIndiaStateExplorer = ({ onOpenConsultation }: PanIndiaStateExplo
                     </div>
 
                     <button
+                      type="button"
                       onClick={() => onOpenConsultation(`${svc.name} (${selectedState.name})`)}
                       className="p-2 rounded-lg bg-white border border-slate-200 hover:bg-[#027D9B] hover:text-white transition-all text-slate-700 shadow-sm cursor-pointer"
+                      aria-label={`Apply for ${svc.name}`}
                       title="Apply Now"
                     >
                       <ChevronRight className="w-4 h-4" />
