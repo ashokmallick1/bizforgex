@@ -3,6 +3,7 @@ import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { PremiumPlatform } from './components/PremiumPlatform';
 import { ServicesTabs } from './components/ServicesTabs';
+import { ElectricalLicenseOdisha } from './components/ElectricalLicenseOdisha';
 import { CostEstimator } from './components/CostEstimator';
 import { Process } from './components/Process';
 import { WhyUs } from './components/WhyUs';
@@ -71,6 +72,9 @@ export function App() {
           onSelectServiceModal={handleSelectServiceModal}
           onOpenConsultation={(svc) => handleOpenConsultation(svc)}
         />
+
+        {/* 5.2. Specialized Odisha State Regulatory Vertical: Electrical Contractor License (ELBO) */}
+        <ElectricalLicenseOdisha onOpenConsultation={(svc) => handleOpenConsultation(svc)} />
 
         {/* 5.5. Real-Time Government & Professional Fee Transparency Calculator */}
         <CostEstimator onOpenConsultation={(svc) => handleOpenConsultation(svc)} />

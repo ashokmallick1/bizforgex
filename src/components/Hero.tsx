@@ -96,6 +96,7 @@ export const Hero = ({ onOpenConsultation, onSelectService }: HeroProps) => {
                     onChange={(e) => setQuickEntity(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-slate-50/50"
                   >
+                    <option value="odisha-electrical-license">⚡ Odisha Electrical License (ELBO) - New / Renewal</option>
                     <option value="pvt-ltd">Company Registration in India (₹1,499*)</option>
                     <option value="llp">LLP Registration Online (₹2,499*)</option>
                     <option value="opc">One Person Company Registration (₹1,499*)</option>

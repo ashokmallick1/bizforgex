@@ -123,6 +123,10 @@ export const Navbar = ({ onOpenConsultation }: NavbarProps) => {
                 <button onClick={() => onOpenConsultation('FSSAI Central Licence')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">FSSAI Central Licence</button>
                 <div className="border-t border-slate-100 my-1"></div>
                 <div className="px-3 py-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider">Special Licences</div>
+                <button onClick={() => onOpenConsultation('Odisha Electrical Contractor License (ELBO)')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-bold text-[#027D9B] cursor-pointer flex items-center justify-between">
+                  <span>Odisha Electrical License (ELBO)</span>
+                  <span className="text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-semibold">Odisha</span>
+                </button>
                 <button onClick={() => onOpenConsultation('PSARA License Registration')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">PSARA License (Security)</button>
                 <button onClick={() => onOpenConsultation('IEC Registration')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">IEC (Import Export Code)</button>
                 <button onClick={() => onOpenConsultation('Shop and Establishment License')} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">Shop & Establishment License</button>
@@ -217,6 +221,7 @@ export const Navbar = ({ onOpenConsultation }: NavbarProps) => {
             </button>
             {openDropdown === 'licenses' && (
               <div className="pl-3 space-y-1.5 py-1 text-xs border-l-2 border-[#027D9B] ml-2">
+                <button onClick={() => handleServiceClick('Odisha Electrical Contractor License (ELBO)')} className="block py-1 text-[#027D9B] font-bold">⚡ Odisha Electrical License (ELBO)</button>
                 <button onClick={() => handleServiceClick('FSSAI Registration')} className="block py-1 text-slate-600 hover:text-[#027D9B]">FSSAI Food License</button>
                 <button onClick={() => handleServiceClick('BIS Certification')} className="block py-1 text-slate-600 hover:text-[#027D9B]">BIS & ISI Mark</button>
                 <button onClick={() => handleServiceClick('IEC Registration')} className="block py-1 text-slate-600 hover:text-[#027D9B]">Import Export Code (IEC)</button>

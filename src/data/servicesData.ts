@@ -242,6 +242,32 @@ export const SERVICES: ServiceItem[] = [
       'Free response to initial formal examination queries'
     ],
     documentsRequired: ['Logo / brand artwork', 'Applicant identity & address proof', 'Power of Attorney / TM-48 signed']
+  },
+  {
+    id: 'odisha-electrical-license',
+    title: 'Odisha Electrical Contractor License (ELBO)',
+    category: 'licenses',
+    badge: 'Govt of Odisha • 3 Years Validity',
+    tagline: 'Get your Class MV, HT, or EHT Contractor License issued by ELBO Bhubaneswar',
+    description: 'Mandatory license under Central Electricity Authority regulations for undertaking electrical installation, maintenance, and power contracts in Odisha. End-to-end assistance with supervisor mapping, instrument testing (STL Bhubaneswar), and portal filing.',
+    turnaroundTime: '20 - 30 Working Days',
+    startingPrice: '₹8,499*',
+    popular: true,
+    features: [
+      'Official Electrical Licensing Board, Odisha (ELBO) processing',
+      'Staffing eligibility: Supervisor (SCC) & Wireman permit mapping',
+      'Testing equipment calibration liaison (Megger, Earth Tester at STL)',
+      'Bank solvency certificate & notarized affidavits drafting',
+      'Eligible for TPCODL, TPNODL, TPSODL, TPWODL & OPTCL contracts'
+    ],
+    documentsRequired: [
+      'Business proof (Certificate of Incorporation / Partnership / Udyam)',
+      'Firm PAN and active GST Registration Certificate',
+      'Valid Supervisor Certificate of Competency (SCC) & Wireman permits',
+      'Signed employment declaration undertakings from technical staff',
+      'Testing instruments purchase invoices and laboratory calibration test reports',
+      'Bank Solvency Certificate from a scheduled bank in Odisha'
+    ]
   }
 ];
 
