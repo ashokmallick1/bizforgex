@@ -4,6 +4,7 @@ import { Hero } from './components/Hero';
 import { PremiumPlatform } from './components/PremiumPlatform';
 import { ServicesTabs } from './components/ServicesTabs';
 import { PanIndiaStateExplorer } from './components/PanIndiaStateExplorer';
+import { StateLandingView } from './components/StateLandingView';
 import { ElectricalLicenseOdisha } from './components/ElectricalLicenseOdisha';
 import { CostEstimator } from './components/CostEstimator';
 import { Process } from './components/Process';
@@ -76,6 +77,9 @@ export function App() {
 
         {/* 5.1. Pan-India State Compliance & Regulatory Directory (All 28 States) */}
         <PanIndiaStateExplorer onOpenConsultation={(svc) => handleOpenConsultation(svc)} />
+
+        {/* 5.15. Deep State Specific Landing Hub (West Bengal, Maharashtra, Delhi, etc.) */}
+        <StateLandingView onOpenConsultation={(svc) => handleOpenConsultation(svc)} />
 
         {/* 5.2. Specialized Odisha State Regulatory Vertical: Electrical Contractor License (ELBO) */}
         <ElectricalLicenseOdisha onOpenConsultation={(svc) => handleOpenConsultation(svc)} />
