@@ -1,0 +1,62 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0a1c37;
+      font-family: 'Inter', sans-serif;
+      color: #ffffff;
+    }
+    .safe { position: absolute; inset: 95px 140px; display: flex; flex-direction: column; justify-content: center; }
+    .eyebrow { font-size: 26px; font-weight: 800; color: #34d399; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px; }
+    h1 { font-size: 62px; font-weight: 900; margin-bottom: 38px; }
+    .invoice {
+      background: #ffffff;
+      color: #0a1c37;
+      border-radius: 30px;
+      padding: 46px 52px;
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 44px;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.4);
+    }
+    .inv-head { font-size: 24px; font-weight: 900; color: #027d9b; text-transform: uppercase; margin-bottom: 20px; }
+    .row { display: flex; justify-content: space-between; font-size: 26px; padding: 16px 0; border-bottom: 1px solid #e2e8f0; font-weight: 600; }
+    .total { display: flex; justify-content: space-between; font-size: 32px; padding-top: 22px; font-weight: 900; color: #0a1c37; }
+    .pay-box { background: #ecfdf5; border: 3px solid #10b981; border-radius: 22px; padding: 34px; display: flex; flex-direction: column; justify-content: space-between; }
+    .pay-title { font-size: 28px; font-weight: 900; color: #065f46; margin-bottom: 14px; }
+    .pay-desc { font-size: 23px; color: #047857; line-height: 1.45; }
+    .pay-btn { background: #059669; color: #ffffff; text-align: center; padding: 18px 24px; border-radius: 16px; font-size: 25px; font-weight: 800; margin-top: 24px; }
+  </style>
+  <div id="root" data-composition-id="d3" data-width="1920" data-height="1080">
+    <div class="safe" data-hold>
+      <div id="d3-h-wrap" class="clip" data-start="0" data-duration="15.4">
+        <div class="eyebrow">Step 3 • Raising Clean Payment Requests</div>
+        <h1>Separate Govt Challan vs Professional Fee</h1>
+      </div>
+      <div id="inv-wrap" class="clip" data-start="0.8" data-duration="14.6">
+        <div id="inv" class="invoice">
+          <div>
+            <div class="inv-head">Bizforgex Proforma Split (Tax Invoice Ready)</div>
+            <div class="row"><span>1. Govt Statutory Fee / GRIPS Challan</span><span>Actual Govt Receipt</span></div>
+            <div class="row"><span>2. Professional Fee (50% Booking Advance)</span><span>GST 18% Input Credit</span></div>
+            <div class="row"><span>3. Professional Balance (At Submission SRN)</span><span>After SRN Proof Shared</span></div>
+            <div class="total"><span>Accepted Channels:</span><span>Company Current A/C &amp; Razorpay</span></div>
+          </div>
+          <div class="pay-box">
+            <div>
+              <div class="pay-title">Golden Compliance Rule</div>
+              <div class="pay-desc">NEVER collect Bizforgex client fees into personal Google Pay / personal bank accounts. Always issue official Proforma + GST Tax Invoice link.</div>
+            </div>
+            <div class="pay-btn">Verified Corporate Payment Link Sent ✓</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#inv", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0.8);
+    window.__timelines["d3"] = tl;
+  </script>
+</template>

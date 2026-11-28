@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Training media build caches & staging audio
+**/training-media/**/.hyperframes/
+training-media/audio_src/

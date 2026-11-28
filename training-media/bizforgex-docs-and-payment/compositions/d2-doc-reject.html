@@ -1,0 +1,66 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      color: #0a1c37;
+    }
+    .safe { position: absolute; inset: 95px 140px; display: flex; flex-direction: column; justify-content: center; }
+    .eyebrow { font-size: 26px; font-weight: 800; color: #dc2626; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px; }
+    h1 { font-size: 62px; font-weight: 900; margin-bottom: 40px; }
+    .thread { display: flex; flex-direction: column; gap: 30px; }
+    .chat-client {
+      align-self: flex-start;
+      max-width: 1180px;
+      background: #ffffff;
+      border: 3px solid #f87171;
+      border-radius: 0 26px 26px 26px;
+      padding: 32px 38px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.06);
+    }
+    .chat-exec {
+      align-self: flex-end;
+      max-width: 1260px;
+      background: #0a1c37;
+      color: #ffffff;
+      border-left: 8px solid #10b981;
+      border-radius: 26px 0 26px 26px;
+      padding: 34px 40px;
+      box-shadow: 0 16px 36px rgba(10,28,55,0.2);
+    }
+    .who { font-size: 20px; font-weight: 900; text-transform: uppercase; margin-bottom: 10px; letter-spacing: 0.05em; }
+    .who-c { color: #dc2626; }
+    .who-e { color: #34d399; }
+    .msg { font-size: 28px; line-height: 1.5; font-weight: 600; }
+  </style>
+  <div id="root" data-composition-id="d2" data-width="1920" data-height="1080">
+    <div class="safe" data-hold>
+      <div id="d2-h-wrap" class="clip" data-start="0" data-duration="25.9">
+        <div class="eyebrow">KYC Quality Gate • Never Upload Defective Docs</div>
+        <h1>How to Reject Blurry or Expired Uploads Politely</h1>
+      </div>
+      <div class="thread">
+        <div id="cc-wrap" class="clip" data-start="0.4" data-duration="25.5" style="align-self:flex-start">
+          <div id="cc" class="chat-client">
+            <div class="who who-c">Client Sends Defective Upload:</div>
+            <div class="msg">"I sent my electricity bill from 4 months ago and a blurry phone photo of my SCC permit. Can you submit it today?"</div>
+          </div>
+        </div>
+        <div id="ce-wrap" class="clip" data-start="9.6" data-duration="16.3" style="align-self:flex-end">
+          <div id="ce" class="chat-exec">
+            <div class="who who-e">Bizforgex Polite Rejection &amp; Fee Protection Script:</div>
+            <div class="msg">"Thank you Ji! However government portals strictly reject utility bills older than 60 days and blurry photos. Please share this month's official PDF bill and a crisp scan so your statutory challan is 100% safe."</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#cc", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.5 }, 0.4);
+    tl.fromTo("#ce", { opacity: 0, x: 30 }, { opacity: 1, x: 0, duration: 0.55 }, 9.6);
+    window.__timelines["d2"] = tl;
+  </script>
+</template>

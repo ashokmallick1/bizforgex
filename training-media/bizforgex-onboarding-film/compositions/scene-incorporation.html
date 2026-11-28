@@ -1,0 +1,137 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #f8fafc 0%, #e0f2fe 100%);
+      font-family: 'Inter', sans-serif;
+      color: #0a1c37;
+    }
+    .safe-frame {
+      position: absolute;
+      left: 160px;
+      right: 160px;
+      top: 120px;
+      bottom: 120px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .kicker {
+      font-size: 28px;
+      font-weight: 800;
+      color: #027d9b;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 18px;
+    }
+    .heading {
+      font-size: 76px;
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 54px;
+    }
+    .steps {
+      display: flex;
+      gap: 28px;
+    }
+    .step-card {
+      flex: 1;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-top: 8px solid #027d9b;
+      border-radius: 24px;
+      padding: 38px 30px;
+      box-shadow: 0 20px 45px rgba(10, 28, 55, 0.08);
+    }
+    .num {
+      font-size: 28px;
+      font-weight: 900;
+      color: #027d9b;
+      margin-bottom: 14px;
+    }
+    .step-title {
+      font-size: 36px;
+      font-weight: 800;
+      margin-bottom: 14px;
+      color: #0a1c37;
+    }
+    .step-desc {
+      font-size: 28px;
+      color: #475569;
+      line-height: 1.4;
+    }
+    .progress-bar {
+      margin-top: 40px;
+      height: 6px;
+      background: rgba(2, 125, 155, 0.2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 100%;
+      background: #027d9b;
+      transform-origin: left center;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-incorporation" data-width="1920" data-height="1080">
+    <div class="safe-frame" data-hold>
+      <div id="inc-kicker-wrap" class="clip" data-start="0.2" data-duration="16">
+        <div id="inc-kicker" class="kicker">Track 1 • Days 1 to 3 • MCA V3 Workflow</div>
+      </div>
+
+      <div id="inc-heading-wrap" class="clip" data-start="0.5" data-duration="15.7">
+        <h2 id="inc-heading" class="heading">Corporate Incorporation Pipeline</h2>
+      </div>
+
+      <div class="steps">
+        <div id="s1-wrap" class="clip" data-start="2.4" data-duration="13.8" style="flex:1">
+          <div id="s1" class="step-card">
+            <div class="num">STEP 01</div>
+            <div class="step-title">IP India Search</div>
+            <div class="step-desc">Check Rule 8A conflicts across Classes before Part A.</div>
+          </div>
+        </div>
+        <div id="s2-wrap" class="clip" data-start="5.0" data-duration="11.2" style="flex:1">
+          <div id="s2" class="step-card">
+            <div class="num">STEP 02</div>
+            <div class="step-title">NIC &amp; SPICe+</div>
+            <div class="step-desc">Map 5-digit NIC 2008 &amp; verify &lt;60 day utility bills.</div>
+          </div>
+        </div>
+        <div id="s3-wrap" class="clip" data-start="8.0" data-duration="8.2" style="flex:1">
+          <div id="s3" class="step-card">
+            <div class="num">STEP 03</div>
+            <div class="step-title">INC-33 / 34</div>
+            <div class="step-desc">Lock e-MOA, e-AOA &amp; AGILE-PRO-S cleanly.</div>
+          </div>
+        </div>
+        <div id="s4-wrap" class="clip" data-start="10.8" data-duration="5.4" style="flex:1">
+          <div id="s4" class="step-card">
+            <div class="num">STEP 04</div>
+            <div class="step-title">INC-20A (180d)</div>
+            <div class="step-desc">Prevent ₹50,000 penalty &amp; LLP Form 3 (30d) fines.</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="p2-wrap" class="clip progress-bar" data-start="0" data-duration="16.2">
+        <div id="p2-fill" class="progress-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#inc-kicker", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.4 }, 0.2);
+    tl.fromTo("#inc-heading", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45 }, 0.5);
+    tl.fromTo("#s1", { opacity: 0, y: 34 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 2.4);
+    tl.fromTo("#s2", { opacity: 0, y: 34 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 5.0);
+    tl.fromTo("#s3", { opacity: 0, y: 34 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 8.0);
+    tl.fromTo("#s4", { opacity: 0, y: 34 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 10.8);
+    tl.fromTo("#p2-fill", { scaleX: 0 }, { scaleX: 1, duration: 16.0, ease: "none" }, 0);
+    window.__timelines["scene-incorporation"] = tl;
+  </script>
+</template>

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #0a1c37;
+        font-family: 'Inter', sans-serif;
+      }
+      .slide {
+        position: absolute;
+        inset: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <script type="application/hyperframes-slideshow+json">
+      {
+        "slides": [
+          {
+            "sceneId": "slide-cover",
+            "notes": "Welcome new joinees to Bizforgex Academy. Explain the 8-hour daily structure: 3 hours SOP theory + 5 hours hands-on simulator labs."
+          },
+          {
+            "sceneId": "slide-incorporation",
+            "fragments": [12.0, 14.5],
+            "notes": "Emphasize Rule 8A Trademark Public Search BEFORE filing SPICe+ Part A, and strict 180-day INC-20A deadline."
+          },
+          {
+            "sceneId": "slide-electrical",
+            "fragments": [22.0, 24.5],
+            "notes": "Compare Odisha ELBO vs West Bengal Directorate (GRIPS). Highlight SCC non-conflict undertakings and STL/NABL calibration."
+          },
+          {
+            "sceneId": "slide-iso",
+            "fragments": [32.0, 34.5],
+            "hotspots": [
+              {
+                "id": "iso-branch-btn",
+                "label": "Open IAF vs Non-IAF Audit Rules",
+                "target": "iso-deep-dive",
+                "region": { "x": 65, "y": 78, "w": 26, "h": 11 }
+              }
+            ],
+            "notes": "Click hotspot to inspect IAF accreditation requirements for PWD, OPTCL, GeM, and CPWD government tenders."
+          },
+          {
+            "sceneId": "slide-roc-grad",
+            "notes": "Review annual penalty traps (DIR-3 KYC Sep 30 = Rs 5,000, LLP Form 11 May 30) and direct trainees to pass all 10 simulators."
+          }
+        ],
+        "slideSequences": [
+          {
+            "id": "iso-deep-dive",
+            "label": "ISO IAF Accreditation & BIS Deep Dive",
+            "slides": [{ "sceneId": "slide-iso-detail" }]
+          }
+        ]
+      }
+    </script>
+
+    <!-- Slide 1: Cover -->
+    <div id="slide-cover" class="slide" data-composition-id="slide-cover" data-start="0" data-duration="10" data-label="1. Onboarding Overview" data-width="1920" data-height="1080" style="background: radial-gradient(circle at 20% 20%, #0f2d56, #0a1c37); color: #ffffff; padding: 120px 150px;">
+      <div id="sc-wrap" class="clip" data-start="0" data-duration="9.8" style="display:flex; flex-direction:column; align-items:flex-start;">
+        <div id="sc-badge" style="display:inline-block; background:#027d9b; padding:14px 30px; border-radius:999px; font-size:28px; font-weight:800; margin-bottom:40px;">BIZFORGEX COMPLIANCE ACADEMY</div>
+        <h1 id="sc-title" style="font-size:88px; font-weight:900; line-height:1.1; margin-bottom:32px;">New Joinee SOP &amp; Operations Deck</h1>
+        <p id="sc-sub" style="font-size:40px; color:#cbd5e1; max-width:1300px; line-height:1.4;">10-Day Curriculum • 3 Hours Theory + 5 Hours Simulators Daily • Pan-India Execution</p>
+      </div>
+    </div>
+
+    <!-- Slide 2: Corporate Incorporation -->
+    <div id="slide-incorporation" class="slide" data-composition-id="slide-incorporation" data-start="10" data-duration="10" data-label="2. MCA V3 Incorporation" data-width="1920" data-height="1080" style="background:#f8fafc; color:#0a1c37; padding: 110px 150px;">
+      <p style="font-size:28px; font-weight:800; color:#027d9b; margin-bottom:16px;">DAYS 1–3 • CORPORATE INCORPORATION</p>
+      <h2 style="font-size:74px; font-weight:900; margin-bottom:50px;">SPICe+, FiLLiP &amp; Form 3 Workflow</h2>
+      <div id="si-f1" class="clip" data-start="10.2" data-duration="9.5" style="background:#ffffff; border:2px solid #cbd5e1; border-left:10px solid #027d9b; border-radius:20px; padding:34px; margin-bottom:28px; font-size:40px; font-weight:700;">1. IP India Search + NIC 2008 Code → SPICe+ Part A Name Reserve</div>
+      <div id="si-f2" class="clip" data-start="11.8" data-duration="8.0" style="background:#ffffff; border:2px solid #cbd5e1; border-left:10px solid #027d9b; border-radius:20px; padding:34px; margin-bottom:28px; font-size:40px; font-weight:700;">2. Part B KYC Audit (&lt;60d Bill, Owner NOC) + INC-33/34 + AGILE-PRO-S</div>
+      <div id="si-f3" class="clip" data-start="14.2" data-duration="5.5" style="background:#0a1c37; color:#ffffff; border-radius:20px; padding:34px; font-size:40px; font-weight:700;">3. Post-COI Deadlines: LLP Form 3 (30d) • Company INC-20A (180d)</div>
+    </div>
+
+    <!-- Slide 3: Electrical Licensing -->
+    <div id="slide-electrical" class="slide" data-composition-id="slide-electrical" data-start="20" data-duration="10" data-label="3. State Electrical Licensing" data-width="1920" data-height="1080" style="background:#0a1c37; color:#ffffff; padding: 110px 150px;">
+      <p style="font-size:28px; font-weight:800; color:#fbbf24; margin-bottom:16px;">DAY 4 • ODISHA ELBO &amp; WEST BENGAL DIRECTORATE</p>
+      <h2 style="font-size:72px; font-weight:900; margin-bottom:50px;">Electrical Contractor License Audit Rules</h2>
+      <div id="se-f1" class="clip" data-start="20.2" data-duration="9.5" style="background:rgba(255,255,255,0.08); border-radius:20px; padding:34px; margin-bottom:28px; font-size:40px;">• Match Supervisor SCC Voltage Grade (MV 650V vs HT 33kV vs EHT)</div>
+      <div id="se-f2" class="clip" data-start="21.8" data-duration="8.0" style="background:rgba(255,255,255,0.08); border-radius:20px; padding:34px; margin-bottom:28px; font-size:40px;">• Verify Non-Conflict Wireman Mapping &amp; Exact Trade License Wording</div>
+      <div id="se-f3" class="clip" data-start="24.2" data-duration="5.5" style="background:rgba(2,125,155,0.35); border:2px solid #38bdf8; border-radius:20px; padding:34px; font-size:40px; font-weight:700;">• Calibrate 500V/5kV Megger &amp; Earth Tester at STL Bhubaneswar or NABL Lab</div>
+    </div>
+
+    <!-- Slide 4: ISO, BIS & CE Standards -->
+    <div id="slide-iso" class="slide" data-composition-id="slide-iso" data-start="30" data-duration="10" data-label="4. ISO, BIS & CE Standards" data-width="1920" data-height="1080" style="background:#ffffff; color:#0a1c37; padding: 110px 150px;">
+      <p style="font-size:28px; font-weight:800; color:#059669; margin-bottom:16px;">DAY 7 • QUALITY, SAFETY &amp; PRODUCT CONFORMITY</p>
+      <h2 style="font-size:72px; font-weight:900; margin-bottom:44px;">ISO 9001 • 14001 • 45001 • 27001 • BIS &amp; CE</h2>
+      <div id="siso-f1" class="clip" data-start="30.2" data-duration="9.5" style="background:#f1f5f9; border-radius:20px; padding:30px; margin-bottom:24px; font-size:40px;">• ISO 9001 (QMS) + 14001 (EMS) + 45001 (Safety) for Govt Tenders</div>
+      <div id="siso-f2" class="clip" data-start="31.8" data-duration="8.0" style="background:#f1f5f9; border-radius:20px; padding:30px; margin-bottom:24px; font-size:40px;">• ISO 27001 (IT/SaaS Security) &amp; ISO 22000 (Food Safety HACCP)</div>
+      <div id="siso-f3" class="clip" data-start="34.2" data-duration="5.5" style="background:#f1f5f9; border-radius:20px; padding:30px; font-size:40px;">• BIS CRS/ISI Lab Testing + European CE Technical File</div>
+      <div style="position:absolute; left:65%; top:78%; width:26%; height:11%; background:#027d9b; color:#ffffff; border-radius:16px; display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:800;">IAF vs Non-IAF Rules &rarr;</div>
+    </div>
+
+    <!-- Slide 5: ROC Calendar & Graduation -->
+    <div id="slide-roc-grad" class="slide" data-composition-id="slide-roc-grad" data-start="40" data-duration="10" data-label="5. ROC Governance & Exam" data-width="1920" data-height="1080" style="background: linear-gradient(135deg, #0a1c37, #027d9b); color:#ffffff; padding: 120px 150px;">
+      <p style="font-size:28px; font-weight:800; color:#fde68a; margin-bottom:18px;">DAY 10 • ZERO PENALTY GOVERNANCE</p>
+      <h2 style="font-size:78px; font-weight:900; margin-bottom:44px;">Mandatory Annual ROC Calendar</h2>
+      <p style="font-size:42px; line-height:1.65;">
+        • 30th May — LLP Form 11 Annual Return<br />
+        • 30th Sep — DIR-3 KYC (₹5,000 penalty per director if late)<br />
+        • Oct / Nov — AOC-4, MGT-7A &amp; LLP Form 8 (Mandatory even at ₹0 turnover)
+      </p>
+    </div>
+
+    <!-- Branch Slide: ISO IAF Deep Dive -->
+    <div id="slide-iso-detail" class="slide" data-composition-id="slide-iso-detail" data-start="50" data-duration="10" data-label="IAF vs Non-IAF & BIS Detail" data-width="1920" data-height="1080" style="background:#0f172a; color:#ffffff; padding: 120px 150px;">
+      <p style="font-size:28px; font-weight:800; color:#38bdf8; margin-bottom:16px;">CRITICAL TENDER CHECK</p>
+      <h2 style="font-size:72px; font-weight:900; margin-bottom:40px;">IAF Accreditation vs Non-IAF</h2>
+      <p style="font-size:40px; color:#e2e8f0; line-height:1.6;">
+        1. Government PWD, OPTCL, WBSEDCL &amp; GeM Tenders strictly require IAF-accredited bodies (NABCB / EGAC / UKAS verified on iafcertsearch.org).<br /><br />
+        2. Stage 1 audits Policy, SOPs, HIRA (45001), or SoA (27001); Stage 2 audits live implementation invoices before issuing the 3-year certificate.
+      </p>
+    </div>
+
+    <script>
+      const mk = (id, sel, start) => {
+        const tl = gsap.timeline({ paused: true });
+        tl.fromTo(sel, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4 }, start);
+        window.__timelines[id] = tl;
+      };
+      mk("slide-cover", "#sc-title", 0.3);
+      mk("slide-incorporation", "#si-f1", 0.2);
+      mk("slide-electrical", "#se-f1", 0.2);
+      mk("slide-iso", "#siso-f1", 0.2);
+      mk("slide-roc-grad", "#slide-roc-grad h2", 0.2);
+      mk("slide-iso-detail", "#slide-iso-detail h2", 0.2);
+    </script>
+  </body>
+</html>

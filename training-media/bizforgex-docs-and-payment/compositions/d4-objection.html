@@ -1,0 +1,48 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%);
+      font-family: 'Inter', sans-serif;
+      color: #0a1c37;
+    }
+    .safe { position: absolute; inset: 100px 140px; display: flex; flex-direction: column; justify-content: center; }
+    .eyebrow { font-size: 26px; font-weight: 800; color: #027d9b; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px; }
+    h1 { font-size: 62px; font-weight: 900; margin-bottom: 38px; }
+    .cards { display: flex; gap: 36px; }
+    .card { flex: 1; background: #0a1c37; color: #ffffff; border-radius: 28px; padding: 42px; border-top: 8px solid #38bdf8; }
+    .q { font-size: 26px; color: #fcd34d; font-weight: 800; margin-bottom: 18px; }
+    .a { font-size: 28px; color: #f8fafc; line-height: 1.5; }
+    .foot { margin-top: 32px; font-size: 26px; font-weight: 800; color: #059669; }
+  </style>
+  <div id="root" data-composition-id="d4" data-width="1920" data-height="1080">
+    <div class="safe" data-hold>
+      <div id="d4-h-wrap" class="clip" data-start="0" data-duration="15.4">
+        <div class="eyebrow">Step 4 • Payment Objection Handling Script</div>
+        <h1>"Can I Pay After the License Certificate Comes?"</h1>
+      </div>
+      <div class="cards">
+        <div id="o1-wrap" class="clip" data-start="0.8" data-duration="14.6" style="flex:1">
+          <div id="o1" class="card">
+            <div class="q">How to Answer with Zero Friction:</div>
+            <div class="a">"Sir/Ma'am, government challans on MCA, ELBO, and IP India cannot be queued on credit—they must be paid live upon application upload. We pay the statutory fee on your behalf and immediately share the live SRN/Application Tracking Receipt on Day 1."</div>
+          </div>
+        </div>
+        <div id="o2-wrap" class="clip" data-start="6.5" data-duration="8.9" style="flex:1">
+          <div id="o2" class="card" style="border-top-color:#10b981">
+            <div class="q">Trust &amp; Transparency Guarantee:</div>
+            <div class="a">"Balance professional fee can be cleared right after verifying the official Govt Submission SRN &amp; Draft Copy on the portal!"</div>
+          </div>
+        </div>
+      </div>
+      <div class="foot">Practice complete Client Playbooks inside Days 1–10 + Ask Employee SOP Copilot anytime.</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#o1", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.55 }, 0.8);
+    tl.fromTo("#o2", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.55 }, 6.5);
+    window.__timelines["d4"] = tl;
+  </script>
+</template>

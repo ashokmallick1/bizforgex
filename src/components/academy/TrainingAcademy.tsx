@@ -14,10 +14,21 @@ import {
   FileCheck2,
   ArrowLeft,
   ShieldCheck,
-  Download
+  Download,
+  Film,
+  Bot,
+  MessageSquareText,
+  Copy,
+  Check,
+  Wrench
 } from 'lucide-react';
+import { Player } from '@remotion/player';
+import { BizforgexLessonVideo } from '../../remotion/BizforgexLessonVideo';
+import { BizforgexClientPlaybookVideo } from '../../remotion/BizforgexClientPlaybookVideo';
 import { ACADEMY_MODULES, ISO_STANDARDS_MATRIX } from '../../data/academyData';
+import { DAY_CLIENT_PLAYBOOKS } from '../../data/academyPlaybooks';
 import { TrainingSimulators } from './TrainingSimulators';
+import { EmployeeChatbot } from './EmployeeChatbot';
 
 interface TrainingAcademyProps {
   onExitAcademy: () => void;
@@ -48,11 +59,20 @@ export const TrainingAcademy = ({ onExitAcademy }: TrainingAcademyProps) => {
   const [empInput, setEmpInput] = useState('BFX-TRAINEE-01');
   const [authError, setAuthError] = useState('');
   const [activeDayNum, setActiveDayNum] = useState<number>(1);
-  const [activeTab, setActiveTab] = useState<'theory' | 'simulator' | 'iso' | 'references'>('theory');
+  const [activeTab, setActiveTab] = useState<'theory' | 'simulator' | 'playbook' | 'references' | 'chatbot'>('theory');
+  const [remotionMode, setRemotionMode] = useState<'sop' | 'client'>('sop');
+  const [copiedScriptKey, setCopiedScriptKey] = useState<string | null>(null);
   const [passedDays, setPassedDays] = useState<number[]>(loadPassedDays);
   const [downloadedNote, setDownloadedNote] = useState<string | null>(null);
 
   const activeModule = ACADEMY_MODULES.find((m) => m.day === activeDayNum) || ACADEMY_MODULES[0];
+  const activePlaybook = DAY_CLIENT_PLAYBOOKS.find((p) => p.day === activeDayNum) || DAY_CLIENT_PLAYBOOKS[0];
+
+  const handleCopyPlaybook = (key: string, text: string) => {
+    navigator.clipboard?.writeText(text).catch(() => {});
+    setCopiedScriptKey(key);
+    setTimeout(() => setCopiedScriptKey(null), 2000);
+  };
   const progressPercent = Math.round((passedDays.length / ACADEMY_MODULES.length) * 100);
   const totalTheoryDone = passedDays.length * 3;
   const totalLabDone = passedDays.length * 5;
@@ -150,8 +170,8 @@ export const TrainingAcademy = ({ onExitAcademy }: TrainingAcademyProps) => {
                 <p className="text-slate-400 mt-0.5">Dummy MCA, ELBO, GST &amp; ISO labs</p>
               </div>
               <div className="bg-slate-900/70 p-4 rounded-xl border border-slate-700">
-                <p className="font-bold text-amber-400 text-base">SOP &amp; Video Vault</p>
-                <p className="text-slate-400 mt-0.5">Checklists, portals &amp; YouTube guides</p>
+                <p className="font-bold text-amber-400 text-base">Videos &amp; SOP Copilot</p>
+                <p className="text-slate-400 mt-0.5">3 HD Films, Scripts &amp; Chatbot</p>
               </div>
             </div>
 
@@ -343,10 +363,11 @@ export const TrainingAcademy = ({ onExitAcademy }: TrainingAcademyProps) => {
               {/* Inner Section Tabs */}
               <div className="flex flex-wrap gap-2 pt-3 border-t border-slate-100">
                 {[
-                  { id: 'theory', label: '1. Theory (3h) & SOP Workflow', icon: BookOpen },
-                  { id: 'simulator', label: '2. Hands-On Simulator (5h Lab)', icon: Terminal },
-                  { id: 'iso', label: '3. ISO & Quality Matrix', icon: ShieldCheck },
-                  { id: 'references', label: '4. Videos, Portals & Downloads', icon: PlayCircle }
+                  { id: 'theory', label: '1. Theory (3h) & SOP', icon: BookOpen },
+                  { id: 'simulator', label: '2. Simulator (5h Lab)', icon: Terminal },
+                  { id: 'playbook', label: '3. Client Scripts, Errors & ISO', icon: MessageSquareText },
+                  { id: 'references', label: '4. HyperFrames Videos & Portals', icon: PlayCircle },
+                  { id: 'chatbot', label: '5. Employee SOP Chatbot', icon: Bot }
                 ].map((t) => {
                   const Icon = t.icon;
                   return (
@@ -371,6 +392,65 @@ export const TrainingAcademy = ({ onExitAcademy }: TrainingAcademyProps) => {
             {/* TAB 1: THEORY (3H) & SOP WORKFLOW */}
             {activeTab === 'theory' && (
               <div className="space-y-6">
+                {/* Interactive Remotion Animated Lesson Player */}
+                <div className="bg-slate-950 rounded-2xl border border-slate-800 p-4 sm:p-5 space-y-3 shadow-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center space-x-2 text-cyan-400">
+                      <Film className="w-4 h-4" />
+                      <span className="text-xs font-extrabold uppercase tracking-wider">
+                        Day {activeModule.day} Remotion Interactive Player (24s)
+                      </span>
+                    </div>
+                    <div className="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-700">
+                      <button
+                        type="button"
+                        onClick={() => setRemotionMode('sop')}
+                        className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer ${
+                          remotionMode === 'sop' ? 'bg-[#027D9B] text-white' : 'text-slate-300 hover:text-white'
+                        }`}
+                      >
+                        SOP Workflow
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setRemotionMode('client')}
+                        className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer ${
+                          remotionMode === 'client' ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:text-white'
+                        }`}
+                      >
+                        Client Enquiry -&gt; Docs -&gt; Pay
+                      </button>
+                    </div>
+                  </div>
+                  <div className="rounded-xl overflow-hidden border border-slate-800 bg-[#0A1C37]">
+                    {remotionMode === 'sop' ? (
+                      <Player
+                        key={`sop-${activeModule.day}`}
+                        component={BizforgexLessonVideo}
+                        inputProps={{ module: activeModule }}
+                        durationInFrames={720}
+                        compositionWidth={1280}
+                        compositionHeight={720}
+                        fps={30}
+                        controls
+                        style={{ width: '100%', aspectRatio: '16 / 9' }}
+                      />
+                    ) : (
+                      <Player
+                        key={`client-${activeModule.day}`}
+                        component={BizforgexClientPlaybookVideo}
+                        inputProps={{ module: activeModule, playbook: activePlaybook }}
+                        durationInFrames={720}
+                        compositionWidth={1280}
+                        compositionHeight={720}
+                        fps={30}
+                        controls
+                        style={{ width: '100%', aspectRatio: '16 / 9' }}
+                      />
+                    )}
+                  </div>
+                </div>
+
                 {/* Learning Outcomes */}
                 <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-3">
                   <h3 className="text-sm font-bold uppercase tracking-wider text-[#027D9B]">
@@ -487,46 +567,226 @@ export const TrainingAcademy = ({ onExitAcademy }: TrainingAcademyProps) => {
               </div>
             )}
 
-            {/* TAB 3: ISO & QUALITY STANDARDS MATRIX */}
-            {activeTab === 'iso' && (
-              <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-5">
-                <div>
-                  <span className="text-xs font-bold text-[#027D9B] uppercase tracking-wider">Master Standards Reference</span>
-                  <h3 className="text-xl font-extrabold text-[#0A1C37] mt-1">
-                    ISO (9001, 14001, 45001, 27001, 22000), CE Marking &amp; BIS Workflows
-                  </h3>
-                  <p className="text-xs text-slate-600 mt-1">
-                    Use this operations matrix whenever quoting or auditing quality, safety, environmental, or product conformity certifications.
-                  </p>
+            {/* TAB 3: CLIENT PLAYBOOK, SCRIPTS, PORTAL ERRORS & ISO MATRIX */}
+            {activeTab === 'playbook' && (
+              <div className="space-y-6">
+                {/* Customer Handling Playbook for Active Day */}
+                <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#027D9B]">
+                        Day {activeModule.day} Client Execution Playbook
+                      </span>
+                      <h3 className="text-xl font-extrabold text-[#0A1C37] mt-1">
+                        Enquiry Response, Document Request &amp; Payment Collection Scripts
+                      </h3>
+                    </div>
+                    <span className="text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                      {activePlaybook.feeBreakdownSummary}
+                    </span>
+                  </div>
+
+                  {/* Typical Customer Enquiry + Discovery Questions */}
+                  <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                      Typical Inbound Customer Enquiry
+                    </p>
+                    <p className="text-sm font-bold text-[#0A1C37] italic">
+                      {activePlaybook.enquiryTrigger}
+                    </p>
+                    <div className="pt-2 border-t border-slate-200">
+                      <p className="text-xs font-extrabold text-[#027D9B] mb-2">
+                        4 Mandatory Discovery Questions Before Quoting:
+                      </p>
+                      <ul className="space-y-1.5 text-xs text-slate-700 list-disc list-inside">
+                        {activePlaybook.discoveryQuestions.map((dq, i) => (
+                          <li key={i}>{dq}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+
+                  {/* Copy-Ready WhatsApp / Email Templates */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {[
+                      { key: 'first', title: '1. First Enquiry Response (15-Min SLA)', text: activePlaybook.firstResponseTemplate },
+                      { key: 'docs', title: '2. Numbered Document Request', text: activePlaybook.documentRequestTemplate },
+                      { key: 'pay', title: '3. Proforma & Payment Link Request', text: activePlaybook.paymentAskTemplate },
+                      { key: 'obj', title: '4. Handling Payment / Fee Objections', text: activePlaybook.paymentObjectionHandling }
+                    ].map((card) => (
+                      <div key={card.key} className="p-4 rounded-xl border border-slate-200 bg-white flex flex-col justify-between space-y-3">
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <h4 className="text-xs font-extrabold text-[#0A1C37]">{card.title}</h4>
+                            <button
+                              type="button"
+                              onClick={() => handleCopyPlaybook(card.key, card.text)}
+                              className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-[#027D9B] hover:text-white text-slate-700 text-[11px] font-bold transition-colors cursor-pointer"
+                            >
+                              {copiedScriptKey === card.key ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                              <span>{copiedScriptKey === card.key ? 'Copied' : 'Copy'}</span>
+                            </button>
+                          </div>
+                          <pre className="text-xs text-slate-700 whitespace-pre-wrap font-sans leading-relaxed bg-slate-50 p-3 rounded-lg border border-slate-100">
+                            {card.text}
+                          </pre>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Polite Rejection of Defective Upload */}
+                  <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-extrabold text-amber-900">
+                        Defective Document Scenario: {activePlaybook.docRejectionExample.badUpload}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyPlaybook('reject', activePlaybook.docRejectionExample.politeFixReply)}
+                        className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-amber-200/80 hover:bg-amber-300 text-amber-950 text-[11px] font-bold cursor-pointer"
+                      >
+                        {copiedScriptKey === 'reject' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                        <span>{copiedScriptKey === 'reject' ? 'Copied' : 'Copy Polite Fix'}</span>
+                      </button>
+                    </div>
+                    <p className="text-xs text-amber-950 leading-relaxed">
+                      <strong>Polite Reply Script:</strong> {activePlaybook.docRejectionExample.politeFixReply}
+                    </p>
+                  </div>
+
+                  {/* Portal Error Troubleshooting Desk */}
+                  <div className="space-y-3 pt-2 border-t border-slate-200">
+                    <div className="flex items-center space-x-2 text-[#0A1C37]">
+                      <Wrench className="w-4 h-4 text-[#027D9B]" />
+                      <h4 className="text-sm font-extrabold">
+                        Portal Error &amp; Resubmission Troubleshooting Desk (No Google Needed)
+                      </h4>
+                    </div>
+                    <div className="space-y-2.5">
+                      {activePlaybook.portalErrorFixes.map((err, i) => (
+                        <div key={i} className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+                          <p className="font-extrabold text-red-700">{err.errorCode}</p>
+                          <p className="text-slate-600"><strong>Root Cause:</strong> {err.cause}</p>
+                          <p className="text-emerald-800 font-semibold"><strong>Exact Internal Fix:</strong> {err.exactFix}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 </div>
 
-                <div className="space-y-3">
-                  {ISO_STANDARDS_MATRIX.map((iso, idx) => (
-                    <div key={idx} className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h4 className="font-black text-[#0A1C37] text-sm">
-                          {iso.standard} — <span className="text-[#027D9B]">{iso.domain}</span>
-                        </h4>
-                        <span className="text-[11px] font-bold bg-white border border-slate-200 px-2.5 py-0.5 rounded-full text-slate-700">
-                          {iso.turnaround} • {iso.validity}
-                        </span>
+                {/* Master ISO Standards Matrix */}
+                <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+                  <div className="flex items-center space-x-2 text-[#027D9B]">
+                    <ShieldCheck className="w-4 h-4" />
+                    <span className="text-xs font-bold uppercase tracking-wider">Master Standards Reference</span>
+                  </div>
+                  <h3 className="text-lg font-extrabold text-[#0A1C37]">
+                    ISO (9001, 14001, 45001, 27001, 22000), CE Marking &amp; BIS Workflows
+                  </h3>
+                  <div className="space-y-3">
+                    {ISO_STANDARDS_MATRIX.map((iso, idx) => (
+                      <div key={idx} className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <h4 className="font-black text-[#0A1C37] text-sm">
+                            {iso.standard} — <span className="text-[#027D9B]">{iso.domain}</span>
+                          </h4>
+                          <span className="text-[11px] font-bold bg-white border border-slate-200 px-2.5 py-0.5 rounded-full text-slate-700">
+                            {iso.turnaround} • {iso.validity}
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-600">
+                          <p><strong>Ideal Clients:</strong> {iso.idealClients}</p>
+                          <p><strong>Accreditation Rule:</strong> {iso.accreditationRule}</p>
+                        </div>
+                        <p className="text-[11px] text-slate-700 bg-white p-2.5 rounded-lg border border-slate-200">
+                          <strong>Audit Flow:</strong> {iso.auditStages}
+                        </p>
                       </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-600">
-                        <p><strong>Ideal Clients:</strong> {iso.idealClients}</p>
-                        <p><strong>Accreditation Rule:</strong> {iso.accreditationRule}</p>
-                      </div>
-                      <p className="text-[11px] text-slate-700 bg-white p-2.5 rounded-lg border border-slate-200">
-                        <strong>Audit Flow:</strong> {iso.auditStages}
-                      </p>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
               </div>
             )}
 
-            {/* TAB 4: YOUTUBE REFERENCES, OFFICIAL PORTALS & DOWNLOADS */}
+            {/* TAB 4: HYPERFRAMES VIDEO EXAMPLES, OFFICIAL PORTALS & DOWNLOADS */}
             {activeTab === 'references' && (
               <div className="space-y-6">
+                {/* Video Training Suite (3 Narrated HyperFrames Films) */}
+                <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-5">
+                  <div>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#027D9B] bg-cyan-50 border border-cyan-200 px-2.5 py-0.5 rounded-full">
+                      HyperFrames Narrated Training Library • 3 HD Video Examples
+                    </span>
+                    <h3 className="text-lg font-extrabold text-[#0A1C37] mt-1.5">
+                      Internal Onboarding &amp; Real Client Handling Video Examples
+                    </h3>
+                    <p className="text-xs text-slate-600 mt-1">
+                      Watch these real customer-to-executive walkthroughs to see exactly how leads arrive, how to respond within 15 minutes, how to audit/reject bad KYC files, and how to ask for statutory challan + professional fee payments.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-5">
+                    {[
+                      {
+                        badge: 'Video Example 01 • 68s HD + Dual Indian English Voice',
+                        title: 'How Customers Send Enquiries & How to Respond (15-Min SLA Discovery)',
+                        src: '/training/bizforgex-enquiry-to-response.mp4',
+                        file: 'bizforgex-enquiry-to-response.mp4'
+                      },
+                      {
+                        badge: 'Video Example 02 • 76s HD + Dual Indian English Voice',
+                        title: 'Asking for Documents, Polite Rejection of Bad KYC & Payment Collection',
+                        src: '/training/bizforgex-docs-and-payment.mp4',
+                        file: 'bizforgex-docs-and-payment.mp4'
+                      },
+                      {
+                        badge: 'Master Onboarding Briefing • 59s HD + Audio',
+                        title: 'Bizforgex 80-Hour Compliance & Operations Architecture Overview',
+                        src: '/training/bizforgex-onboarding.mp4',
+                        file: 'bizforgex-onboarding.mp4'
+                      }
+                    ].map((vid, idx) => (
+                      <div key={idx} className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div>
+                            <span className="text-[10px] font-bold uppercase text-[#027D9B] bg-white border border-slate-200 px-2 py-0.5 rounded">
+                              {vid.badge}
+                            </span>
+                            <h4 className="text-sm font-extrabold text-[#0A1C37] mt-1">{vid.title}</h4>
+                          </div>
+                          <a
+                            href={vid.src}
+                            download={vid.file}
+                            className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#0A1C37] hover:bg-[#132c52] text-white text-[11px] font-bold transition-colors"
+                          >
+                            <Download className="w-3.5 h-3.5" />
+                            <span>Download MP4</span>
+                          </a>
+                        </div>
+                        <div className="rounded-xl overflow-hidden border border-slate-300 bg-slate-950">
+                          <video
+                            src={vid.src}
+                            controls
+                            preload="metadata"
+                            playsInline
+                            className="w-full aspect-video"
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                    <span>
+                      Trainer Live Slide Deck available for classroom sessions with branching ISO deep-dives &amp; speaker notes.
+                    </span>
+                    <code className="px-2 py-0.5 rounded bg-slate-200/80 text-slate-800 font-mono text-[11px]">
+                      npx hyperframes present training-media/bizforgex-training-deck
+                    </code>
+                  </div>
+                </div>
+
                 {/* YouTube Reference Library */}
                 <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
                   <div className="flex items-center space-x-2 text-red-600 font-bold text-sm">
@@ -611,11 +871,29 @@ export const TrainingAcademy = ({ onExitAcademy }: TrainingAcademyProps) => {
               </div>
             )}
 
+            {/* TAB 5: ITERATIVE EMPLOYEE SOP COPILOT CHATBOT */}
+            {activeTab === 'chatbot' && (
+              <EmployeeChatbot
+                activeDayNumber={activeModule.day}
+                activeDayTitle={activeModule.title}
+                variant="inline"
+              />
+            )}
+
           </div>
 
         </div>
 
       </div>
+
+      {/* Persistent Floating Copilot Drawer inside Academy */}
+      {activeTab !== 'chatbot' && (
+        <EmployeeChatbot
+          activeDayNumber={activeModule.day}
+          activeDayTitle={activeModule.title}
+          variant="floating"
+        />
+      )}
     </section>
   );
 };

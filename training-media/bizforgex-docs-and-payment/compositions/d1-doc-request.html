@@ -1,0 +1,83 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 80% 20%, #0f2d56 0%, #0a1c37 65%, #061224 100%);
+      font-family: 'Inter', sans-serif;
+      color: #ffffff;
+    }
+    .safe { position: absolute; inset: 95px 140px; display: flex; flex-direction: column; justify-content: center; }
+    .eyebrow {
+      display: inline-block;
+      background: rgba(2, 125, 155, 0.28);
+      border: 2px solid #38bdf8;
+      color: #7dd3fc;
+      padding: 10px 24px;
+      border-radius: 999px;
+      font-size: 24px;
+      font-weight: 800;
+      text-transform: uppercase;
+      width: fit-content;
+      margin-bottom: 22px;
+    }
+    h1 { font-size: 68px; font-weight: 900; margin-bottom: 36px; }
+    .accent { color: #38bdf8; }
+    .checklist { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .item {
+      background: rgba(255, 255, 255, 0.08);
+      border-left: 6px solid #38bdf8;
+      border-radius: 18px;
+      padding: 28px 32px;
+    }
+    .num { font-size: 20px; font-weight: 900; color: #38bdf8; margin-bottom: 8px; }
+    .label { font-size: 30px; font-weight: 800; color: #ffffff; margin-bottom: 8px; }
+    .hint { font-size: 22px; color: #cbd5e1; }
+  </style>
+  <div id="root" data-composition-id="d1" data-width="1920" data-height="1080">
+    <div class="safe" data-hold>
+      <div id="d1-h-wrap" class="clip" data-start="0" data-duration="18.9">
+        <div class="eyebrow">Video Example 02 • Document Collection SOP</div>
+        <h1>Send a <span class="accent">Numbered Checklist</span> Never Vague Texts</h1>
+      </div>
+      <div class="checklist">
+        <div id="c1-wrap" class="clip" data-start="3.5" data-duration="15.4">
+          <div id="c1" class="item">
+            <div class="num">ITEM 01</div>
+            <div class="label">PAN + Aadhaar Color PDFs</div>
+            <div class="hint">Exact Name &amp; DOB match across NSDL &amp; UIDAI.</div>
+          </div>
+        </div>
+        <div id="c2-wrap" class="clip" data-start="6.5" data-duration="12.4">
+          <div id="c2" class="item">
+            <div class="num">ITEM 02</div>
+            <div class="label">Trade License + Supervisor SCC</div>
+            <div class="hint">Explicit "Electrical Contractor" trade wording checked upfront.</div>
+          </div>
+        </div>
+        <div id="c3-wrap" class="clip" data-start="9.8" data-duration="9.1">
+          <div id="c3" class="item">
+            <div class="num">ITEM 03</div>
+            <div class="label">Electricity Bill (&lt;60 Days Old)</div>
+            <div class="hint">Must show Owner Name matching Signed Landlord NOC.</div>
+          </div>
+        </div>
+        <div id="c4-wrap" class="clip" data-start="13.0" data-duration="5.9">
+          <div id="c4" class="item">
+            <div class="num">ITEM 04</div>
+            <div class="label">NABL / STL Calibration + Solvency</div>
+            <div class="hint">Current Account solvency + fresh &lt;1 yr instrument test report.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#c1", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45 }, 3.5);
+    tl.fromTo("#c2", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45 }, 6.5);
+    tl.fromTo("#c3", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45 }, 9.8);
+    tl.fromTo("#c4", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45 }, 13.0);
+    window.__timelines["d1"] = tl;
+  </script>
+</template>

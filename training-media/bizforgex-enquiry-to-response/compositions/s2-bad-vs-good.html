@@ -1,0 +1,53 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      color: #0a1c37;
+    }
+    .safe { position: absolute; inset: 95px 140px; display: flex; flex-direction: column; justify-content: center; }
+    .eyebrow { font-size: 26px; font-weight: 800; color: #027d9b; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 14px; }
+    h1 { font-size: 68px; font-weight: 900; margin-bottom: 44px; letter-spacing: -0.02em; }
+    .cols { display: flex; gap: 40px; }
+    .card { flex: 1; border-radius: 28px; padding: 40px; }
+    .bad { background: #fef2f2; border: 3px solid #ef4444; }
+    .good { background: #ecfdf5; border: 3px solid #10b981; }
+    .tag { display: inline-block; padding: 10px 22px; border-radius: 999px; font-size: 22px; font-weight: 900; text-transform: uppercase; margin-bottom: 24px; }
+    .tag-bad { background: #dc2626; color: #ffffff; }
+    .tag-good { background: #059669; color: #ffffff; }
+    .quote { font-size: 30px; line-height: 1.5; font-weight: 700; margin-bottom: 24px; color: #0f172a; }
+    .reason { font-size: 24px; line-height: 1.45; color: #475569; }
+  </style>
+  <div id="root" data-composition-id="s2" data-width="1920" data-height="1080">
+    <div class="safe" data-hold>
+      <div id="k2-wrap" class="clip" data-start="0" data-duration="15.9">
+        <div class="eyebrow">Response Rule • 15-Minute First Touch</div>
+        <h1>Never Quote Blindly on First Reply</h1>
+      </div>
+      <div class="cols">
+        <div id="bad-wrap" class="clip" data-start="0.8" data-duration="15.1" style="flex:1">
+          <div id="bad" class="card bad">
+            <span class="tag tag-bad">Wrong Rookie Reply</span>
+            <div class="quote">"Sir total ₹18,000 will take 7 days. Send payment and Aadhaar now."</div>
+            <div class="reason">Why this fails: Confuses MV vs HT challan fees, violates realistic ELBO 20–30 day SLA, and triggers client anger when calibration or SCC Supervisor is missing.</div>
+          </div>
+        </div>
+        <div id="good-wrap" class="clip" data-start="5.5" data-duration="10.4" style="flex:1">
+          <div id="good" class="card good">
+            <span class="tag tag-good">Bizforgex SOP Response</span>
+            <div class="quote">"Namaste Ji! Welcome to Bizforgex. Let us run a 2-minute ELBO eligibility check before quoting exact govt challans and timeline."</div>
+            <div class="reason">Why this wins: Shows subject-matter authority, filters defective dossiers early, and builds trust in under 60 seconds.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#bad", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5 }, 0.8);
+    tl.fromTo("#good", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.55 }, 5.5);
+    window.__timelines["s2"] = tl;
+  </script>
+</template>

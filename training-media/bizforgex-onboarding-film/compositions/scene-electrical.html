@@ -1,0 +1,128 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #0a1c37 0%, #102a4e 100%);
+      font-family: 'Inter', sans-serif;
+      color: #ffffff;
+    }
+    .safe-frame {
+      position: absolute;
+      left: 160px;
+      right: 160px;
+      top: 120px;
+      bottom: 120px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .kicker {
+      font-size: 28px;
+      font-weight: 800;
+      color: #fbbf24;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 18px;
+    }
+    .heading {
+      font-size: 74px;
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 52px;
+    }
+    .grid {
+      display: flex;
+      gap: 36px;
+    }
+    .col {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.06);
+      border: 2px solid rgba(56, 189, 248, 0.35);
+      border-radius: 28px;
+      padding: 44px;
+    }
+    .col-tag {
+      font-size: 28px;
+      font-weight: 800;
+      color: #38bdf8;
+      margin-bottom: 14px;
+      text-transform: uppercase;
+    }
+    .col-title {
+      font-size: 40px;
+      font-weight: 900;
+      margin-bottom: 24px;
+    }
+    .item {
+      font-size: 28px;
+      color: #e2e8f0;
+      line-height: 1.65;
+    }
+    .progress-bar {
+      margin-top: 40px;
+      height: 6px;
+      background: rgba(251, 191, 36, 0.25);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 100%;
+      background: #fbbf24;
+      transform-origin: left center;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-electrical" data-width="1920" data-height="1080">
+    <div class="safe-frame" data-hold>
+      <div id="el-kicker-wrap" class="clip" data-start="0.2" data-duration="14.5">
+        <div id="el-kicker" class="kicker">Track 2 • Day 4 • State Electrical Licensing Boards</div>
+      </div>
+
+      <div id="el-heading-wrap" class="clip" data-start="0.5" data-duration="14.2">
+        <h2 id="el-heading" class="heading">Odisha ELBO &amp; West Bengal Directorate</h2>
+      </div>
+
+      <div class="grid">
+        <div id="el-c1-wrap" class="clip" data-start="2.8" data-duration="11.9" style="flex:1">
+          <div id="el-c1" class="col">
+            <div class="col-tag">Odisha ELBO &amp; WB Class I/II</div>
+            <div class="col-title">Staffing Verification</div>
+            <div class="item">
+              • Valid SCC Supervisor matching MV / HT (33kV)<br />
+              • 50%+ Certified Wireman non-conflict check<br />
+              • Trade License listing "Electrical Contractor"
+            </div>
+          </div>
+        </div>
+
+        <div id="el-c2-wrap" class="clip" data-start="7.0" data-duration="7.7" style="flex:1">
+          <div id="el-c2" class="col">
+            <div class="col-tag">STL Bhubaneswar &amp; NABL</div>
+            <div class="col-title">Instruments &amp; Lab Tests</div>
+            <div class="item">
+              • 500V / 5kV Megger &amp; Earth Resistance Tester<br />
+              • Active Laboratory Calibration Test Reports<br />
+              • Scheduled Bank Solvency &amp; GRIPS Challan
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="p3-wrap" class="clip progress-bar" data-start="0" data-duration="14.7">
+        <div id="p3-fill" class="progress-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#el-kicker", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.4 }, 0.2);
+    tl.fromTo("#el-heading", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45 }, 0.5);
+    tl.fromTo("#el-c1", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 2.8);
+    tl.fromTo("#el-c2", { opacity: 0, x: 30 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 7.0);
+    tl.fromTo("#p3-fill", { scaleX: 0 }, { scaleX: 1, duration: 14.5, ease: "none" }, 0);
+    window.__timelines["scene-electrical"] = tl;
+  </script>
+</template>

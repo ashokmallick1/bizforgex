@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --ground: #0a1c37;
+        --accent: #027d9b;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="76"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div
+        id="d1"
+        data-composition-id="d1"
+        data-composition-src="compositions/d1-doc-request.html"
+        data-start="0"
+        data-duration="19"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="d2"
+        data-composition-id="d2"
+        data-composition-src="compositions/d2-doc-reject.html"
+        data-start="19"
+        data-duration="26"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="d3"
+        data-composition-id="d3"
+        data-composition-src="compositions/d3-payment-ask.html"
+        data-start="45"
+        data-duration="15.5"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="d4"
+        data-composition-id="d4"
+        data-composition-src="compositions/d4-objection.html"
+        data-start="60.5"
+        data-duration="15.5"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+
+      <audio id="vo-1" src="assets/audio/s1-doc-request.mp3" data-start="0.4" data-duration="17.9" data-volume="1" data-track-index="2"></audio>
+      <audio id="vo-2a" src="assets/audio/s2a-client.mp3" data-start="19.4" data-duration="8.8" data-volume="1" data-track-index="2"></audio>
+      <audio id="vo-2b" src="assets/audio/s2b-exec.mp3" data-start="28.6" data-duration="15.8" data-volume="1" data-track-index="2"></audio>
+      <audio id="vo-3" src="assets/audio/s3-payment-ask.mp3" data-start="45.4" data-duration="14.5" data-volume="1" data-track-index="2"></audio>
+      <audio id="vo-4" src="assets/audio/s4-objection.mp3" data-start="60.9" data-duration="14.3" data-volume="1" data-track-index="2"></audio>
+    </div>
+    <script>
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

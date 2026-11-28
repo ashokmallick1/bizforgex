@@ -10,11 +10,13 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@remotion/player": "^4.0.547",
     "@tailwindcss/vite": "^4.3.5",
     "clsx": "^2.1.1",
     "lucide-react": "^1.72.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "remotion": "^4.0.547",
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {

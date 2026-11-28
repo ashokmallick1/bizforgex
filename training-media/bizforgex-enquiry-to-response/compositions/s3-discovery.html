@@ -1,0 +1,70 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0a1c37;
+      font-family: 'Inter', sans-serif;
+      color: #ffffff;
+    }
+    .safe { position: absolute; inset: 90px 140px; display: flex; flex-direction: column; justify-content: center; }
+    .eyebrow { font-size: 26px; font-weight: 800; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px; }
+    h1 { font-size: 64px; font-weight: 900; margin-bottom: 38px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+    .q-card {
+      background: rgba(255, 255, 255, 0.07);
+      border: 2px solid rgba(56, 189, 248, 0.35);
+      border-radius: 24px;
+      padding: 32px;
+    }
+    .q-num { font-size: 22px; font-weight: 900; color: #f59e0b; text-transform: uppercase; margin-bottom: 10px; }
+    .q-title { font-size: 32px; font-weight: 800; margin-bottom: 10px; color: #ffffff; }
+    .q-body { font-size: 24px; color: #cbd5e1; line-height: 1.45; }
+  </style>
+  <div id="root" data-composition-id="s3" data-width="1920" data-height="1080">
+    <div class="safe" data-hold>
+      <div id="h3-wrap" class="clip" data-start="0" data-duration="20.9">
+        <div class="eyebrow">Step 2 • 4 Mandatory Discovery Questions</div>
+        <h1>Qualify Scope Before Quoting Price</h1>
+      </div>
+      <div class="grid">
+        <div id="q1-wrap" class="clip" data-start="1.0" data-duration="19.9">
+          <div id="q1" class="q-card">
+            <div class="q-num">Question 01 • Voltage Class</div>
+            <div class="q-title">MV (650V) vs HT (33kV) vs EHT?</div>
+            <div class="q-body">Verify tender spec. HT 33kV mandates 5kV Megger & HT-grade SCC permit.</div>
+          </div>
+        </div>
+        <div id="q2-wrap" class="clip" data-start="5.0" data-duration="15.9">
+          <div id="q2" class="q-card">
+            <div class="q-num">Question 02 • Technical Staffing</div>
+            <div class="q-title">Existing SCC &amp; Wireman Permits?</div>
+            <div class="q-body">Confirm permits are active and NOT dual-mapped to another licensed firm.</div>
+          </div>
+        </div>
+        <div id="q3-wrap" class="clip" data-start="9.5" data-duration="11.4">
+          <div id="q3" class="q-card">
+            <div class="q-num">Question 03 • Legal Entity Status</div>
+            <div class="q-title">Firm PAN, GST &amp; Bank Account Ready?</div>
+            <div class="q-body">ELBO / GRIPS portals require Firm PAN & Scheduled Bank Current Solvency.</div>
+          </div>
+        </div>
+        <div id="q4-wrap" class="clip" data-start="13.8" data-duration="7.1">
+          <div id="q4" class="q-card">
+            <div class="q-num">Question 04 • Municipal Trade Word</div>
+            <div class="q-title">Trade License Activity Wording?</div>
+            <div class="q-body">Trade License must explicitly list "Electrical Contractor" — never "Hardware".</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#q1", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45 }, 1.0);
+    tl.fromTo("#q2", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45 }, 5.0);
+    tl.fromTo("#q3", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45 }, 9.5);
+    tl.fromTo("#q4", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45 }, 13.8);
+    window.__timelines["s3"] = tl;
+  </script>
+</template>

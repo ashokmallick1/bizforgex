@@ -1,0 +1,57 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #f0f9ff 0%, #ffffff 60%, #ecfeff 100%);
+      font-family: 'Inter', sans-serif;
+      color: #0a1c37;
+    }
+    .safe { position: absolute; inset: 100px 140px; display: flex; flex-direction: column; justify-content: center; }
+    .eyebrow { font-size: 26px; font-weight: 800; color: #027d9b; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px; }
+    h1 { font-size: 64px; font-weight: 900; margin-bottom: 36px; }
+    .quote-box {
+      background: #0a1c37;
+      color: #ffffff;
+      border-radius: 30px;
+      padding: 46px 52px;
+      box-shadow: 0 28px 60px rgba(10, 28, 55, 0.22);
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 44px;
+      align-items: center;
+    }
+    .line { font-size: 28px; padding: 16px 0; border-bottom: 1px solid rgba(148, 163, 184, 0.25); display: flex; justify-content: space-between; }
+    .line strong { color: #38bdf8; }
+    .cta-panel { background: rgba(2, 125, 155, 0.25); border: 2px solid #38bdf8; border-radius: 22px; padding: 34px; }
+    .cta-title { font-size: 30px; font-weight: 900; color: #7dd3fc; margin-bottom: 14px; }
+    .cta-body { font-size: 24px; color: #e2e8f0; line-height: 1.5; }
+  </style>
+  <div id="root" data-composition-id="s4" data-width="1920" data-height="1080">
+    <div class="safe" data-hold>
+      <div id="h4-wrap" class="clip" data-start="0" data-duration="15.9">
+        <div class="eyebrow">Step 3 • Transparent Proforma Response</div>
+        <h1>Send Clean Split Quote + Realistic SLA</h1>
+      </div>
+      <div id="qb-wrap" class="clip" data-start="0.8" data-duration="15.1">
+        <div id="qb" class="quote-box">
+          <div>
+            <div class="line"><span>1. Govt Statutory Challan (ELBO / GRIPS)</span><strong>At Actuals (Receipt Attached)</strong></div>
+            <div class="line"><span>2. Bizforgex Portal &amp; Dossier Fee</span><strong>Split 50% Advance / 50% Filing</strong></div>
+            <div class="line"><span>3. STL / NABL Lab Calibration</span><strong>Quote Only If Uncalibrated</strong></div>
+            <div class="line" style="border-bottom:none"><span>4. Guaranteed Turnaround Window</span><strong>20–30 Working Days SLA</strong></div>
+          </div>
+          <div class="cta-panel">
+            <div class="cta-title">Attach Day-1 Checklist PDF</div>
+            <div class="cta-body">Always close your reply with the numbered document checklist &amp; official UPI / GST payment link. Next lesson: Document QA &amp; Payment Collection.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#qb", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0.8);
+    window.__timelines["s4"] = tl;
+  </script>
+</template>
