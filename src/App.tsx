@@ -235,19 +235,21 @@ export function App() {
         onOpenAcademy={handleOpenAcademy}
       />
 
-      {/* Floating Instant WhatsApp Button */}
-      <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40">
-        <a
-          href={`https://wa.me/918920544114?text=${encodeURIComponent(`Hi Bizforgex, I need assistance with company registration and compliance in ${activeState.name}.`)}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Chat on WhatsApp"
-          className="flex items-center justify-center sm:space-x-2 bg-emerald-600 hover:bg-emerald-500 text-white w-12 h-12 sm:w-auto sm:h-auto sm:px-5 sm:py-3 rounded-full shadow-2xl shadow-emerald-600/50 transition-all hover:scale-105"
-        >
-          <MessageSquare className="w-5 h-5" />
-          <span className="hidden sm:inline text-xs font-bold">Chat on WhatsApp</span>
-        </a>
-      </div>
+      {/* Floating Instant WhatsApp Button (Public Site Only) */}
+      {!isAcademyMode && (
+        <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40">
+          <a
+            href={`https://wa.me/918920544114?text=${encodeURIComponent(`Hi Bizforgex, I need assistance with company registration and compliance in ${activeState.name}.`)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Chat on WhatsApp"
+            className="flex items-center justify-center sm:space-x-2 bg-emerald-600 hover:bg-emerald-500 text-white w-12 h-12 sm:w-auto sm:h-auto sm:px-5 sm:py-3 rounded-full shadow-2xl shadow-emerald-600/50 transition-all hover:scale-105"
+          >
+            <MessageSquare className="w-5 h-5" />
+            <span className="hidden sm:inline text-xs font-bold">Chat on WhatsApp</span>
+          </a>
+        </div>
+      )}
 
       {/* Consultation Modal (remounted via modalKey so state initializes cleanly for each trigger) */}
       <ConsultationModal
