@@ -54,6 +54,8 @@ export const FAQ: React.FC = () => {
               className="border border-slate-200 rounded-xl overflow-hidden transition-all duration-200"
             >
               <button
+                type="button"
+                aria-expanded={openIdx === idx}
                 onClick={() => toggle(idx)}
                 className="w-full text-left p-5 bg-slate-50/60 hover:bg-slate-50 flex items-center justify-between text-slate-900 font-bold text-sm sm:text-base cursor-pointer"
               >

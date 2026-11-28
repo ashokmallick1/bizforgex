@@ -346,6 +346,7 @@ export const ElectricalLicenseOdisha = ({
               <div key={index} className="border border-slate-200 rounded-xl overflow-hidden bg-slate-50/50">
                 <button
                   type="button"
+                  aria-expanded={activeFaq === index}
                   onClick={() => setActiveFaq(activeFaq === index ? null : index)}
                   className="w-full text-left p-4.5 font-bold text-slate-800 text-sm flex items-center justify-between hover:bg-slate-100 transition-colors cursor-pointer"
                 >

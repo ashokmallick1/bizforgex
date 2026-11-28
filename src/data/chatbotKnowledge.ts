@@ -501,17 +501,28 @@ function buildTopicsFromCurriculum(): ChatbotTopic[] {
 
 export const CHATBOT_TOPICS: ChatbotTopic[] = buildTopicsFromCurriculum();
 
+function escapeRegex(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function matchesKeyword(query: string, kw: string): boolean {
+  if (kw.length <= 3 && !kw.includes(' ')) {
+    return new RegExp(`\\b${escapeRegex(kw)}\\b`, 'i').test(query);
+  }
+  return query.includes(kw);
+}
+
 function scoreTopic(query: string, topic: ChatbotTopic): number {
   const q = query.toLowerCase();
   let score = 0;
   for (const kw of topic.keywords) {
-    if (q.includes(kw)) {
+    if (matchesKeyword(q, kw)) {
       score += kw.includes(' ') ? 12 : 6;
     }
   }
   const titleWords = topic.title.toLowerCase().split(/[^a-z0-9]+/);
   for (const w of titleWords) {
-    if (w.length > 3 && q.includes(w)) score += 3;
+    if (w.length > 3 && matchesKeyword(q, w)) score += 3;
   }
   return score;
 }
@@ -522,6 +533,61 @@ export function processEmployeeChatQuery(
 ): BotTurnResponse {
   const q = rawInput.trim();
   const lower = q.toLowerCase();
+
+  // Menu / switch workflow reset command
+  if (
+    lower.includes('switch to another') ||
+    lower === 'menu' ||
+    lower === 'all workflows' ||
+    lower === 'help'
+  ) {
+    return {
+      heading: 'Select Any Bizforgex Compliance or Client Workflow',
+      badge: 'Workflow Switcher',
+      bodyParagraphs: [
+        'Choose a workflow below or type any service, state, form number (e.g., SPICe+, ELBO, GRIPS, GST REG-03, TM-A, ISO, BIS, FSSAI, SPCB, ROC), or client objection:'
+      ],
+      quickReplies: [
+        'How to respond to a customer enquiry?',
+        'Electrical Contractor License (Odisha vs WB)',
+        'SPICe+ Part A & Part B (Pvt Ltd)',
+        'LLP FiLLiP & Form 3 Penalty Rules',
+        'GST REG-01 & REG-03 Clarification',
+        'ISO / BIS / CE Certification Guide',
+        'What if client has no electricity bill?',
+        'Odisha vs West Bengal Stamp Duty'
+      ],
+      nextState: { activeTopicId: null, stepIndex: 0, selectedSubBranch: null }
+    };
+  }
+
+  // Dedicated BIS CRS vs ISI vs CE comparison handler
+  if (
+    (lower.includes('bis') && (lower.includes('crs') || lower.includes('isi') || lower.includes('diff') || lower.includes('rule'))) ||
+    lower.includes('crs vs isi')
+  ) {
+    const isoTopic = CHATBOT_TOPICS.find((t) => t.id === 'day-7')!;
+    return {
+      heading: 'BIS CRS vs BIS ISI Mark vs CE Marking — Exact Operational Guide',
+      badge: 'Zero-Google Product Conformity Desk',
+      bodyParagraphs: [
+        'Use this breakdown whenever an Indian manufacturer or electronics/machinery exporter asks which product certification applies:'
+      ],
+      bullets: [
+        'BIS CRS (Compulsory Registration Scheme): Mandatory for Electronics, IT Hardware, LED Drivers/Bulbs, Power Adapters, Batteries & Solar Modules under MeitY QCOs. Process: Sample tested at BIS-recognized lab -> Online registration on manakonline.in (NO factory visit). Turnaround: 15–25 days.',
+        'BIS ISI Mark (Scheme I): Mandatory for Steel, Cement, Electrical Cables, Household Appliances, Toys & Helmets. Process: Mandatory BIS Officer Factory Audit + in-house lab verification + sample testing. Turnaround: 30–45 days.',
+        'CE Marking (EU Exports): Required for EEA/European markets under LVD, EMC & Machinery directives -> Technical Construction File + Test Reports + EU Declaration of Conformity (DoC).'
+      ],
+      links: isoTopic.portals,
+      quickReplies: [
+        'Compare ISO 9001, 14001, 45001 & 27001',
+        'Start Day 7 ISO Workflow Step 1',
+        'Show client script',
+        'Switch to another service workflow'
+      ],
+      nextState: { activeTopicId: 'day-7', stepIndex: 0, selectedSubBranch: prevState.selectedSubBranch }
+    };
+  }
 
   // Check ISO comparison specific prompt
   if (
@@ -544,7 +610,7 @@ export function processEmployeeChatQuery(
         'Start Day 7 ISO Workflow Step 1',
         'Show ISO client script',
         'BIS CRS vs ISI difference',
-        'What if client asks for cheap ₹1,500 ISO?'
+        'Payment objection script'
       ],
       nextState: { activeTopicId: 'day-7', stepIndex: 0, selectedSubBranch: prevState.selectedSubBranch }
     };
@@ -593,7 +659,7 @@ export function processEmployeeChatQuery(
         'Technical Staff: Valid WB SCC Supervisor + Wireman Permits with Non-Conflict Affidavits',
         'Calibration & Solvency: NABL Test Report for Megger/Earth Tester + Scheduled Bank Solvency'
       ],
-      copyableScript: day4.clientScripts[2],
+      copyableScript: day4.clientScripts[0],
       links: [
         { label: 'West Bengal e-District Portal', url: 'https://edistrict.wb.gov.in/' },
         { label: 'WB GRIPS Finance Challan', url: 'https://wbifms.gov.in/GRIPS/' }
@@ -613,13 +679,17 @@ export function processEmployeeChatQuery(
     ? CHATBOT_TOPICS.find((t) => t.id === prevState.activeTopicId)
     : null;
 
-  const isNextCmd = /^(next|next step|done|continue|step next|proceed|what next|move on)$/i.test(q) || lower.includes('next step');
+  const isNextCmd =
+    /^(next|next step|done|continue|step next|proceed|what next|move on|complete workflow|finish workflow)$/i.test(q) ||
+    lower.includes('next step') ||
+    lower.includes('complete workflow');
   const isPrevCmd = /^(prev|previous|back|previous step|go back)$/i.test(q);
   const isStep1Cmd = lower.includes('step 1') || lower.includes('start workflow') || lower.includes('guide me step');
 
   if (activeTopic && (isNextCmd || isPrevCmd || isStep1Cmd)) {
     let newIndex = prevState.stepIndex;
     if (isStep1Cmd) newIndex = 0;
+    else if (lower.includes('complete workflow')) newIndex = activeTopic.steps.length;
     else if (isNextCmd) newIndex = prevState.stepIndex + 1;
     else if (isPrevCmd) newIndex = Math.max(0, prevState.stepIndex - 1);
 
@@ -667,20 +737,59 @@ export function processEmployeeChatQuery(
 
   // Contextual sub-queries within active topic (Docs / Scripts / Fees / Errors / Portals)
   if (activeTopic) {
-    const mentionsAnotherTopic = CHATBOT_TOPICS.some(
-      (t) => t.id !== activeTopic.id && scoreTopic(q, t) >= 12
-    );
+    const isExplicitSubFollowUp =
+      lower.includes('script') ||
+      lower.includes('reject blurry') ||
+      lower.includes('expired doc') ||
+      lower.includes('polite doc fix') ||
+      lower.includes('what documents needed') ||
+      lower.includes('fees & penalty') ||
+      lower.includes('common portal error') ||
+      lower.includes('official portal') ||
+      lower.includes('payment objection');
+
+    const mentionsAnotherTopic =
+      !isExplicitSubFollowUp &&
+      CHATBOT_TOPICS.some(
+        (t) => t.id !== activeTopic.id && !t.id.startsWith('cust-') && scoreTopic(q, t) >= 12
+      );
 
     if (!mentionsAnotherTopic) {
+      if (
+        lower.includes('reject blurry') ||
+        lower.includes('expired doc') ||
+        lower.includes('polite doc fix') ||
+        (lower.includes('reject') && lower.includes('doc'))
+      ) {
+        const fixScript =
+          activeTopic.clientScripts.find(
+            (s) => s.label.toLowerCase().includes('reject') || s.label.toLowerCase().includes('fix')
+          ) || activeTopic.clientScripts[0];
+        return {
+          heading: `Polite Defective Upload Rejection — ${activeTopic.title}`,
+          badge: fixScript ? fixScript.label : 'KYC QA Rejection Script',
+          bodyParagraphs: [
+            'Never upload blurry phone photos or >60-day utility bills. Send this exact polite message to protect the client’s statutory challan:'
+          ],
+          copyableScript: fixScript,
+          quickReplies: ['Next step', 'Show client payment script', 'Common portal errors'],
+          nextState: prevState
+        };
+      }
+
       if (lower.includes('script') || lower.includes('whatsapp') || lower.includes('what to say') || lower.includes('what to reply') || lower.includes('reply')) {
         const picked =
-          lower.includes('payment') || lower.includes('objection')
-            ? activeTopic.clientScripts.find((s) => s.label.toLowerCase().includes('payment') || s.label.toLowerCase().includes('objection')) || activeTopic.clientScripts[0]
-            : lower.includes('reject') || lower.includes('blurry') || lower.includes('old')
-              ? activeTopic.clientScripts.find((s) => s.label.toLowerCase().includes('reject') || s.label.toLowerCase().includes('fix')) || activeTopic.clientScripts[0]
-              : lower.includes('doc')
-                ? activeTopic.clientScripts.find((s) => s.label.toLowerCase().includes('doc')) || activeTopic.clientScripts[0]
-                : activeTopic.clientScripts[0];
+          lower.includes('objection') || lower.includes('pay after') || lower.includes('cheap')
+            ? activeTopic.clientScripts.find((s) => s.label.toLowerCase().includes('objection')) ||
+              activeTopic.clientScripts.find((s) => s.label.toLowerCase().includes('payment')) ||
+              activeTopic.clientScripts[0]
+            : lower.includes('payment')
+              ? activeTopic.clientScripts.find((s) => s.label.toLowerCase().includes('payment')) || activeTopic.clientScripts[0]
+              : lower.includes('reject') || lower.includes('blurry') || lower.includes('old') || lower.includes('fix')
+                ? activeTopic.clientScripts.find((s) => s.label.toLowerCase().includes('reject') || s.label.toLowerCase().includes('fix')) || activeTopic.clientScripts[0]
+                : lower.includes('doc')
+                  ? activeTopic.clientScripts.find((s) => s.label.toLowerCase().includes('doc')) || activeTopic.clientScripts[0]
+                  : activeTopic.clientScripts[0];
         return {
           heading: `Copy-Ready Client Message — ${activeTopic.title}`,
           badge: picked ? picked.label : 'Client Communication SOP',

@@ -74,13 +74,13 @@ const EnquiryScene: React.FC<ClientPlaybookVideoProps> = ({ module, playbook }) 
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  const headerOpacity = interpolate(frame, [0, 0.4 * fps], [0, 1], { extrapolateRight: 'clamp' });
-  const bubbleY = interpolate(frame, [0.4 * fps, 0.9 * fps], [24, 0], {
+  const headerOpacity = interpolate(frame, [0, 0.4 * fps], [0.95, 1], { extrapolateRight: 'clamp' });
+  const bubbleY = interpolate(frame, [0, 0.6 * fps], [10, 0], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
     easing: Easing.bezier(0.16, 1, 0.3, 1)
   });
-  const replyOpacity = interpolate(frame, [2.2 * fps, 2.8 * fps], [0, 1], {
+  const replyOpacity = interpolate(frame, [1.2 * fps, 1.8 * fps], [0.85, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp'
   });

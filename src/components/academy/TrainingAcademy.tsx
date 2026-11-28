@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import {
   GraduationCap,
   Lock,
@@ -22,16 +22,21 @@ import {
   Check,
   Wrench,
   Search,
-  RotateCcw
+  RotateCcw,
+  Briefcase,
+  Scale,
+  HelpCircle
 } from 'lucide-react';
 import { ACADEMY_MODULES, ISO_STANDARDS_MATRIX } from '../../data/academyData';
 import { DAY_CLIENT_PLAYBOOKS } from '../../data/academyPlaybooks';
+import { DAY_DEEP_DIVE_CONTENT } from '../../data/academyDeepDive';
 import {
   createInitialChatMessages,
   type ChatMessage,
   type ChatSessionState
 } from '../../data/chatbotKnowledge';
 import { TrainingSimulators } from './TrainingSimulators';
+import { ClientRoleplayLab } from './ClientRoleplayLab';
 import { EmployeeChatbot } from './EmployeeChatbot';
 
 const AcademyRemotionPlayer = lazy(() =>
@@ -44,6 +49,28 @@ interface TrainingAcademyProps {
 
 const STORAGE_PROGRESS_KEY = 'bizforgex_academy_passed_days';
 const STORAGE_EMPLOYEE_KEY = 'bizforgex_academy_employee_id';
+const STORAGE_CHAT_MSGS_KEY = 'bizforgex_academy_chat_messages';
+const STORAGE_CHAT_STATE_KEY = 'bizforgex_academy_chat_state';
+
+function loadSessionChatState(): ChatSessionState {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_CHAT_STATE_KEY);
+    return raw ? JSON.parse(raw) : { activeTopicId: null, stepIndex: 0, selectedSubBranch: null };
+  } catch {
+    return { activeTopicId: null, stepIndex: 0, selectedSubBranch: null };
+  }
+}
+
+function loadSessionChatMessages(day: number, title: string): ChatMessage[] {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_CHAT_MSGS_KEY);
+    const parsed = raw ? JSON.parse(raw) : null;
+    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+  } catch {
+    // Ignore storage error
+  }
+  return createInitialChatMessages(day, title);
+}
 
 function loadPassedDays(): number[] {
   try {
@@ -73,22 +100,37 @@ export const TrainingAcademy = ({ onExitAcademy }: TrainingAcademyProps) => {
   const [curriculumSearch, setCurriculumSearch] = useState('');
   const [passedDays, setPassedDays] = useState<number[]>(loadPassedDays);
   const [downloadedNote, setDownloadedNote] = useState<string | null>(null);
+  const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>({});
 
   const activeModule = ACADEMY_MODULES.find((m) => m.day === activeDayNum) || ACADEMY_MODULES[0];
   const activePlaybook = DAY_CLIENT_PLAYBOOKS.find((p) => p.day === activeDayNum) || DAY_CLIENT_PLAYBOOKS[0];
+  const activeDeepDive = DAY_DEEP_DIVE_CONTENT.find((d) => d.day === activeDayNum) || DAY_DEEP_DIVE_CONTENT[0];
 
-  const [chatSessionState, setChatSessionState] = useState<ChatSessionState>({
-    activeTopicId: null,
-    stepIndex: 0,
-    selectedSubBranch: null
-  });
+  const [chatSessionState, setChatSessionState] = useState<ChatSessionState>(loadSessionChatState);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>(() =>
-    createInitialChatMessages(activeModule.day, activeModule.title)
+    loadSessionChatMessages(activeModule.day, activeModule.title)
   );
 
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(STORAGE_CHAT_STATE_KEY, JSON.stringify(chatSessionState));
+      sessionStorage.setItem(STORAGE_CHAT_MSGS_KEY, JSON.stringify(chatMessages.slice(-40)));
+    } catch {
+      // Ignore storage error
+    }
+  }, [chatSessionState, chatMessages]);
+
   const handleResetChat = () => {
-    setChatSessionState({ activeTopicId: null, stepIndex: 0, selectedSubBranch: null });
-    setChatMessages(createInitialChatMessages(activeModule.day, activeModule.title));
+    const freshState: ChatSessionState = { activeTopicId: null, stepIndex: 0, selectedSubBranch: null };
+    const freshMsgs = createInitialChatMessages(activeModule.day, activeModule.title);
+    setChatSessionState(freshState);
+    setChatMessages(freshMsgs);
+    try {
+      sessionStorage.removeItem(STORAGE_CHAT_STATE_KEY);
+      sessionStorage.removeItem(STORAGE_CHAT_MSGS_KEY);
+    } catch {
+      // Ignore storage error
+    }
   };
 
   const filteredModules = ACADEMY_MODULES.filter((mod) => {
@@ -627,6 +669,108 @@ export const TrainingAcademy = ({ onExitAcademy }: TrainingAcademyProps) => {
                     </button>
                   </div>
                 </div>
+
+                {/* Real-World Case Study & Statutory Forms Quick Reference */}
+                <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-5">
+                  <div className="flex items-center space-x-2 text-[#027D9B] text-xs font-extrabold uppercase tracking-wider">
+                    <Briefcase className="w-4 h-4" />
+                    <span>Real-World Rejection Case Study (Day {activeModule.day})</span>
+                  </div>
+                  <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5 text-xs">
+                    <h4 className="text-sm font-extrabold text-[#0A1C37]">{activeDeepDive.caseStudy.title}</h4>
+                    <p className="text-slate-600"><strong>Client Profile:</strong> {activeDeepDive.caseStudy.clientProfile}</p>
+                    <p className="text-red-800 bg-red-50 border border-red-200 p-2.5 rounded-lg">
+                      <strong>What Went Wrong:</strong> {activeDeepDive.caseStudy.whatWentWrong}
+                    </p>
+                    <p className="text-emerald-900 bg-emerald-50 border border-emerald-200 p-2.5 rounded-lg">
+                      <strong>Bizforgex SOP Fix:</strong> {activeDeepDive.caseStudy.bizforgexFix}
+                    </p>
+                    <p className="text-[#027D9B] font-bold">Impact: {activeDeepDive.caseStudy.moneyAndTimeSaved}</p>
+                  </div>
+
+                  {/* Statutory Forms & Penalties Reference Table */}
+                  <div className="space-y-2.5 pt-2 border-t border-slate-100">
+                    <div className="flex items-center space-x-2 text-[#0A1C37]">
+                      <Scale className="w-4 h-4 text-[#027D9B]" />
+                      <h4 className="text-sm font-extrabold">Statutory Forms, Timelines &amp; Penalties Quick Table</h4>
+                    </div>
+                    <div className="overflow-x-auto rounded-xl border border-slate-200">
+                      <table className="w-full text-left text-xs">
+                        <thead className="bg-[#0A1C37] text-white">
+                          <tr>
+                            <th className="px-3.5 py-2.5 font-bold">Form / Rule</th>
+                            <th className="px-3.5 py-2.5 font-bold">Purpose</th>
+                            <th className="px-3.5 py-2.5 font-bold">Timeline / Validity</th>
+                            <th className="px-3.5 py-2.5 font-bold">Penalty / Risk</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-200 bg-white">
+                          {activeDeepDive.statutoryForms.map((row, idx) => (
+                            <tr key={idx} className="hover:bg-slate-50">
+                              <td className="px-3.5 py-2.5 font-extrabold text-[#0A1C37] whitespace-nowrap">{row.formOrRule}</td>
+                              <td className="px-3.5 py-2.5 text-slate-700">{row.purpose}</td>
+                              <td className="px-3.5 py-2.5 text-slate-600">{row.statutoryTimeline}</td>
+                              <td className="px-3.5 py-2.5 text-amber-800 font-semibold">{row.latePenalty}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 3-Question Theory Self-Check Rapid Quiz */}
+                <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center space-x-2 text-[#0A1C37]">
+                      <HelpCircle className="w-4 h-4 text-[#027D9B]" />
+                      <h3 className="text-base font-extrabold">Theory Checkpoint Quiz (Day {activeModule.day})</h3>
+                    </div>
+                    <span className="text-[11px] font-bold text-[#027D9B] bg-blue-50 px-2.5 py-0.5 rounded-full">
+                      Verify Theory Before Simulator
+                    </span>
+                  </div>
+                  <div className="space-y-4">
+                    {activeDeepDive.rapidQuiz.map((qItem, qIdx) => {
+                      const qKey = `d${activeModule.day}-q${qIdx}`;
+                      const chosen = quizAnswers[qKey];
+                      return (
+                        <div key={qKey} className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                          <p className="text-xs font-extrabold text-[#0A1C37]">
+                            Q{qIdx + 1}. {qItem.question}
+                          </p>
+                          <div className="grid grid-cols-1 gap-2">
+                            {qItem.options.map((opt, oIdx) => {
+                              const picked = chosen === oIdx;
+                              const isRight = oIdx === qItem.correctIndex;
+                              const cls = !picked
+                                ? 'bg-white border-slate-200 hover:border-[#027D9B] text-slate-700'
+                                : isRight
+                                  ? 'bg-emerald-50 border-emerald-500 text-emerald-950 font-bold'
+                                  : 'bg-red-50 border-red-400 text-red-900 font-bold';
+                              return (
+                                <button
+                                  key={oIdx}
+                                  type="button"
+                                  onClick={() => setQuizAnswers((prev) => ({ ...prev, [qKey]: oIdx }))}
+                                  className={`text-left px-3.5 py-2.5 rounded-lg border text-xs transition-colors cursor-pointer ${cls}`}
+                                >
+                                  {opt}
+                                </button>
+                              );
+                            })}
+                          </div>
+                          {chosen !== undefined && (
+                            <p className={`text-[11px] font-semibold ${chosen === qItem.correctIndex ? 'text-emerald-700' : 'text-red-700'}`}>
+                              {chosen === qItem.correctIndex ? 'Correct! ' : 'Review Rule: '}
+                              {qItem.explanation}
+                            </p>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
             )}
 
@@ -658,6 +802,13 @@ export const TrainingAcademy = ({ onExitAcademy }: TrainingAcademyProps) => {
                     onPass={() => handleMarkDayPassed(activeModule.day)}
                   />
                 </div>
+
+                {/* Interactive Client Conversation Roleplay Drill */}
+                <ClientRoleplayLab
+                  key={`roleplay-${activeModule.day}`}
+                  day={activeModule.day}
+                  turns={activeDeepDive.roleplay}
+                />
               </div>
             )}
 

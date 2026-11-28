@@ -8,11 +8,14 @@ interface CostEstimatorProps {
   onOpenConsultation: (serviceTitle?: string) => void;
 }
 
-type EntityKey = 'pvt' | 'llp' | 'opc' | 'elec' | 'fssai' | 'gst' | 'tm';
+type EntityKey = 'pvt' | 'llp' | 'opc' | 'elec' | 'iso' | 'fssai' | 'gst' | 'tm';
 
 export const CostEstimator = ({ activeStateCode, onStateChange, onOpenConsultation }: CostEstimatorProps) => {
   const [entityType, setEntityType] = useState<EntityKey>('pvt');
   const [directors, setDirectors] = useState(2);
+  const [elecClass, setElecClass] = useState<'MV' | 'HT' | 'EHT'>('MV');
+  const [isoAccredited, setIsoAccredited] = useState<'iaf' | 'non-iaf'>('iaf');
+  const [tmApplicant, setTmApplicant] = useState<'msme' | 'company'>('msme');
   const [includeGST, setIncludeGST] = useState(true);
   const [includeTrademark, setIncludeTrademark] = useState(false);
 
@@ -32,8 +35,20 @@ export const CostEstimator = ({ activeStateCode, onStateChange, onOpenConsultati
       baseGovt = Math.max(1200, selectedStateObj.stampDutyPvtBase - 200);
       baseProf = 1499;
     } else if (entityType === 'elec') {
-      baseGovt = selectedStateObj.code === 'OD' ? 3500 : 4500;
-      baseProf = selectedStateObj.code === 'OD' ? 8499 : 9499;
+      const stateDelta = selectedStateObj.code === 'OD' ? 0 : 1000;
+      if (elecClass === 'MV') {
+        baseGovt = 3500 + stateDelta;
+        baseProf = 8499 + stateDelta;
+      } else if (elecClass === 'HT') {
+        baseGovt = 5500 + stateDelta;
+        baseProf = 14999 + stateDelta;
+      } else {
+        baseGovt = 8500 + stateDelta;
+        baseProf = 24999 + stateDelta;
+      }
+    } else if (entityType === 'iso') {
+      baseGovt = 0;
+      baseProf = isoAccredited === 'iaf' ? 4999 : 2499;
     } else if (entityType === 'fssai') {
       baseGovt = 100;
       baseProf = 999;
@@ -41,7 +56,7 @@ export const CostEstimator = ({ activeStateCode, onStateChange, onOpenConsultati
       baseGovt = 0;
       baseProf = 799;
     } else if (entityType === 'tm') {
-      baseGovt = 4500;
+      baseGovt = tmApplicant === 'msme' ? 4500 : 9000;
       baseProf = 1499;
     }
 
@@ -68,10 +83,11 @@ export const CostEstimator = ({ activeStateCode, onStateChange, onOpenConsultati
     pvt: 'Private Limited Company Registration',
     llp: 'LLP Registration',
     opc: 'One Person Company (OPC)',
-    elec: 'Electrical Contractor License',
+    elec: `Electrical Contractor License (Class ${elecClass})`,
+    iso: `ISO 9001 Certification (${isoAccredited === 'iaf' ? 'IAF Tender Valid' : 'Non-IAF'})`,
     fssai: 'FSSAI Food License',
     gst: 'GST Registration',
-    tm: 'Trademark (™) Filing'
+    tm: `Trademark (™) Filing (${tmApplicant === 'msme' ? 'MSME/Individual' : 'Company w/o Udyam'})`
   };
 
   return (
@@ -104,6 +120,7 @@ export const CostEstimator = ({ activeStateCode, onStateChange, onOpenConsultati
                   { id: 'llp', label: 'LLP Partnership' },
                   { id: 'opc', label: 'One Person (OPC)' },
                   { id: 'elec', label: '⚡ Electrical License' },
+                  { id: 'iso', label: 'ISO Certification' },
                   { id: 'fssai', label: 'FSSAI Food License' },
                   { id: 'gst', label: 'GST Registration' },
                   { id: 'tm', label: 'Trademark (™)' }
@@ -126,10 +143,11 @@ export const CostEstimator = ({ activeStateCode, onStateChange, onOpenConsultati
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                <label htmlFor="estimator-state-select" className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
                   2. State / UT Jurisdiction
                 </label>
                 <select
+                  id="estimator-state-select"
                   value={activeStateCode}
                   onChange={(e) => onStateChange(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-slate-50 focus:ring-2 focus:ring-[#027D9B] outline-none"
@@ -162,6 +180,94 @@ export const CostEstimator = ({ activeStateCode, onStateChange, onOpenConsultati
                         {num} Directors
                       </button>
                     ))}
+                  </div>
+                </div>
+              )}
+
+              {entityType === 'elec' && (
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                    3. Electrical Voltage Class
+                  </label>
+                  <div className="flex items-center space-x-2">
+                    {(['MV', 'HT', 'EHT'] as const).map((tier) => (
+                      <button
+                        key={tier}
+                        type="button"
+                        onClick={() => setElecClass(tier)}
+                        className={`flex-1 py-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                          elecClass === tier
+                            ? 'bg-[#0A1C37] text-white border-[#0A1C37]'
+                            : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                        }`}
+                      >
+                        Class {tier}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {entityType === 'iso' && (
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                    3. Accreditation Type
+                  </label>
+                  <div className="flex items-center space-x-2">
+                    <button
+                      type="button"
+                      onClick={() => setIsoAccredited('iaf')}
+                      className={`flex-1 py-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                        isoAccredited === 'iaf'
+                          ? 'bg-[#0A1C37] text-white border-[#0A1C37]'
+                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                      }`}
+                    >
+                      IAF (Govt Tenders)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setIsoAccredited('non-iaf')}
+                      className={`flex-1 py-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                        isoAccredited === 'non-iaf'
+                          ? 'bg-[#0A1C37] text-white border-[#0A1C37]'
+                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                      }`}
+                    >
+                      Non-IAF
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {entityType === 'tm' && (
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                    3. Applicant Fee Tier
+                  </label>
+                  <div className="flex items-center space-x-2">
+                    <button
+                      type="button"
+                      onClick={() => setTmApplicant('msme')}
+                      className={`flex-1 py-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                        tmApplicant === 'msme'
+                          ? 'bg-[#0A1C37] text-white border-[#0A1C37]'
+                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                      }`}
+                    >
+                      MSME / Ind (₹4.5k)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setTmApplicant('company')}
+                      className={`flex-1 py-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                        tmApplicant === 'company'
+                          ? 'bg-[#0A1C37] text-white border-[#0A1C37]'
+                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                      }`}
+                    >
+                      Co. w/o Udyam (₹9k)
+                    </button>
                   </div>
                 </div>
               )}

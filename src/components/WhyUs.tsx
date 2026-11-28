@@ -8,7 +8,7 @@ export const WhyUs = () => {
     <section id="why-us" className="py-20 bg-slate-50 border-b border-slate-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
-        {/* WHO WE ARE Section matching Lincenzo */}
+        {/* Who We Are Section */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center mb-16">
           <div className="lg:col-span-5 space-y-4">
             <span className="text-xs font-bold text-blue-600 tracking-wider uppercase bg-blue-100/70 border border-blue-200 px-3 py-1 rounded-full">
@@ -43,7 +43,7 @@ export const WhyUs = () => {
           </div>
         </div>
 
-        {/* Testimonials Banner matching Lincenzo */}
+        {/* Customer Testimonials */}
         <div id="testimonials" className="pt-8">
           <div className="text-center max-w-2xl mx-auto mb-10">
             <span className="text-xs font-bold text-blue-600 uppercase tracking-wider bg-blue-50 px-2.5 py-1 rounded-md">

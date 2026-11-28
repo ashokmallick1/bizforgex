@@ -31,8 +31,19 @@ export const Navbar = ({
   const handleJumpState = (code: string, hash: string) => {
     setMobileMenuOpen(false);
     onSelectState(code);
-    const el = document.getElementById(hash);
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+    setTimeout(() => {
+      const el = document.getElementById(hash);
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }, 60);
+  };
+
+  const handleJumpPanIndia = (e: React.MouseEvent) => {
+    e.preventDefault();
+    setMobileMenuOpen(false);
+    if (isAcademyActive) onGoHome();
+    setTimeout(() => {
+      document.getElementById('pan-india-compliance')?.scrollIntoView({ behavior: 'smooth' });
+    }, 60);
   };
 
   return (
@@ -122,7 +133,7 @@ export const Navbar = ({
             </a>
             <a
               href="#pan-india-compliance"
-              onClick={() => { if (isAcademyActive) onGoHome(); }}
+              onClick={handleJumpPanIndia}
               className="hover:text-[#027D9B] transition-colors flex items-center space-x-1"
             >
               <span>All 28 States</span>
@@ -240,15 +251,14 @@ export const Navbar = ({
 
           {/* Header Action CTA & Mobile Trigger */}
           <div className="flex items-center space-x-1.5 sm:space-x-3 flex-shrink-0">
-            <a
-              href="https://wa.me/918920544114"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-2.5 sm:px-5 py-2 sm:py-2.5 rounded-lg text-white font-bold text-[11px] sm:text-xs uppercase tracking-wider bg-[#027D9B] hover:bg-[#0A1C37] shadow-sm transition-all flex items-center space-x-1 whitespace-nowrap"
+            <button
+              type="button"
+              onClick={() => onOpenConsultation()}
+              className="px-2.5 sm:px-5 py-2 sm:py-2.5 rounded-lg text-white font-bold text-[11px] sm:text-xs uppercase tracking-wider bg-[#027D9B] hover:bg-[#0A1C37] shadow-sm transition-all flex items-center space-x-1 whitespace-nowrap cursor-pointer"
             >
               <span className="sm:hidden">Call &gt;</span>
               <span className="hidden sm:inline">Schedule a call &gt;</span>
-            </a>
+            </button>
 
             {/* Mobile Hamburger Button */}
             <button
@@ -282,10 +292,7 @@ export const Navbar = ({
           </a>
           <a
             href="#pan-india-compliance"
-            onClick={() => {
-              setMobileMenuOpen(false);
-              if (isAcademyActive) onGoHome();
-            }}
+            onClick={handleJumpPanIndia}
             className="flex items-center justify-between py-2 text-sm font-bold text-[#027D9B]"
           >
             <span>All 28 States & 8 UTs Hub</span>
