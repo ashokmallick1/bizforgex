@@ -233,6 +233,19 @@ export function App() {
         onOpenPolicy={(policy) => setActivePolicy(policy)}
         onSelectState={(code) => handleStateChange(code, 'electrical-contractor-license')}
         onOpenAcademy={handleOpenAcademy}
+        onNavigateSection={(hashId) => {
+          if (isAcademyMode) {
+            setIsAcademyMode(false);
+            window.history.pushState({}, '', '/');
+          }
+          setTimeout(() => {
+            if (hashId) {
+              document.getElementById(hashId)?.scrollIntoView({ behavior: 'smooth' });
+            } else {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+          }, 50);
+        }}
       />
 
       {/* Floating Instant WhatsApp Button (Public Site Only) */}

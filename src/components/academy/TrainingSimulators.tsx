@@ -29,6 +29,8 @@ export const TrainingSimulators = ({ type, isPassed, onPass }: TrainingSimulator
   // Simulator 4: Electrical License (Odisha ELBO / West Bengal)
   const [elecBoardMode, setElecBoardMode] = useState<'OD' | 'WB'>('OD');
   const [elecDefects, setElecDefects] = useState<string[]>([]);
+  const [passedOd, setPassedOd] = useState(false);
+  const [passedWb, setPassedWb] = useState(false);
 
   // Simulator 5: GST REG-01 & REG-03
   const [gstPremiseFix, setGstPremiseFix] = useState('');
@@ -76,8 +78,36 @@ export const TrainingSimulators = ({ type, isPassed, onPass }: TrainingSimulator
 
   const resetCurrent = () => {
     setFeedback(null);
+    setName1('Odisha National Solar Solutions Private Limited');
+    setName2('Tata Kalinga Power Private Limited');
+    setNicCode('62011');
+    setTmChecked(false);
     setFlaggedTraps([]);
+    setInc20aWindow('365');
+    setLlpDefect('');
+    setLlpLateDays('0');
+    setPanNeededAfterFillip('no');
     setElecDefects([]);
+    setPassedOd(false);
+    setPassedWb(false);
+    setGstPremiseFix('');
+    setGstRule10aDays('180');
+    setTmClass('42');
+    setTmWithUdyam('9000');
+    setTmDefense('');
+    setIsoTenderStd('');
+    setIsoAccr('non-iaf');
+    setItStd('');
+    setLedStd('');
+    setBakerTier('');
+    setImporterTier('');
+    setWaterDoc('');
+    setStoneCategory('');
+    setSpcbOrder('');
+    setIecMonth('');
+    setDir3KycPenalty('');
+    setLlpForm11Due('');
+    setDormantNeeded('');
   };
 
   return (
@@ -311,20 +341,22 @@ export const TrainingSimulators = ({ type, isPassed, onPass }: TrainingSimulator
         {/* SIMULATOR 4: ELECTRICAL CONTRACTOR LICENSE */}
         {type === 'electrical-license' && (
           <div className="space-y-4">
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => { setElecBoardMode('OD'); setElecDefects([]); setFeedback(null); }}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${elecBoardMode === 'OD' ? 'bg-amber-500 text-slate-900' : 'bg-slate-800 text-slate-300'}`}
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer inline-flex items-center space-x-1.5 ${elecBoardMode === 'OD' ? 'bg-amber-500 text-slate-900' : 'bg-slate-800 text-slate-300'}`}
               >
-                Mode A: Odisha ELBO (HT 33kV)
+                <span>Mode A: Odisha ELBO (HT 33kV)</span>
+                {passedOd && <span className="text-emerald-900 bg-emerald-300 px-1.5 py-0.2 rounded text-[10px] font-black">✓</span>}
               </button>
               <button
                 type="button"
                 onClick={() => { setElecBoardMode('WB'); setElecDefects([]); setFeedback(null); }}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${elecBoardMode === 'WB' ? 'bg-sky-500 text-white' : 'bg-slate-800 text-slate-300'}`}
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer inline-flex items-center space-x-1.5 ${elecBoardMode === 'WB' ? 'bg-sky-500 text-white' : 'bg-slate-800 text-slate-300'}`}
               >
-                Mode B: West Bengal Directorate (Class I)
+                <span>Mode B: West Bengal Directorate (Class I)</span>
+                {passedWb && <span className="text-emerald-950 bg-emerald-300 px-1.5 py-0.2 rounded text-[10px] font-black">✓</span>}
               </button>
             </div>
 
@@ -367,11 +399,21 @@ export const TrainingSimulators = ({ type, isPassed, onPass }: TrainingSimulator
                 if (elecBoardMode === 'OD') {
                   const ok = ['mv-scc', 'shared-wireman', 'expired-stl'].every((x) => elecDefects.includes(x)) && !elecDefects.includes('valid-gst');
                   if (!ok) return failSim('Odisha ELBO Audit Failed: Flag MV SCC mismatch, shared wireman conflict, and expired STL calibration!');
-                  passSim('Odisha ELBO HT Audit Passed! Try Mode B (West Bengal) too for complete mastery.');
+                  setPassedOd(true);
+                  if (passedWb) {
+                    passSim('Both Odisha ELBO & West Bengal Class I Audits Passed! Day 4 marked Complete.');
+                  } else {
+                    setFeedback({ ok: true, msg: 'Odisha ELBO HT Audit Passed! Now switch to Mode B (West Bengal) above and pass it to complete Day 4.' });
+                  }
                 } else {
                   const ok = ['trade-mismatch', 'no-nabl', 'no-grips'].every((x) => elecDefects.includes(x)) && !elecDefects.includes('valid-scc');
                   if (!ok) return failSim('West Bengal Audit Failed: Trade License must specify "Electrical Contractor", NABL calibration & GRIPS challan are mandatory!');
-                  passSim('West Bengal Directorate of Electricity Class I Audit Passed!');
+                  setPassedWb(true);
+                  if (passedOd) {
+                    passSim('Both Odisha ELBO & West Bengal Class I Audits Passed! Day 4 marked Complete.');
+                  } else {
+                    setFeedback({ ok: true, msg: 'West Bengal Class I Audit Passed! Now switch to Mode A (Odisha ELBO) above and pass it to complete Day 4.' });
+                  }
                 }
               }}
               className="px-5 py-2.5 rounded-xl bg-[#027D9B] hover:bg-sky-500 text-white text-xs font-bold flex items-center space-x-2 cursor-pointer"

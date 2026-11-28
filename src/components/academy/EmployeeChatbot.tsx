@@ -12,73 +12,56 @@ import {
   MessageSquareText
 } from 'lucide-react';
 import {
+  createInitialChatMessages,
   processEmployeeChatQuery,
-  type BotTurnResponse,
+  type ChatMessage,
   type ChatSessionState
 } from '../../data/chatbotKnowledge';
-
-interface ChatMessage {
-  id: string;
-  sender: 'bot' | 'user';
-  text?: string;
-  botResponse?: BotTurnResponse;
-}
 
 interface EmployeeChatbotProps {
   activeDayNumber: number;
   activeDayTitle: string;
   variant?: 'inline' | 'floating';
-}
-
-function createInitialMessages(day: number, title: string): ChatMessage[] {
-  return [
-    {
-      id: 'welcome-bot',
-      sender: 'bot',
-      botResponse: {
-        heading: 'Bizforgex Internal SOP Copilot (Zero-Google Assistant)',
-        badge: 'Iterative Multi-Step Guidance Ready',
-        bodyParagraphs: [
-          `Hi! I know every Bizforgex workflow (Days 1–10), Odisha ELBO & West Bengal Electrical rules, GST REG-03 replies, ISO/BIS standards, and Client Enquiry -> Document -> Payment scripts.`,
-          `Ask any question in plain English — and type "Next step" or tap follow-up chips to walk through the complete SOP iteratively.`
-        ],
-        quickReplies: [
-          `Walk me through Day ${day}: ${title.split(':')[0].slice(0, 32)}`,
-          'How to respond to a customer enquiry?',
-          'How to ask for documents & reject blurry files?',
-          'How to ask for payment & handle objections?',
-          'Electrical Contractor License (Odisha vs WB)',
-          'GST REG-03 clarification notice help'
-        ],
-        nextState: { activeTopicId: null, stepIndex: 0, selectedSubBranch: null }
-      }
-    }
-  ];
+  messages?: ChatMessage[];
+  sessionState?: ChatSessionState;
+  onMessagesChange?: (updater: (prev: ChatMessage[]) => ChatMessage[]) => void;
+  onSessionStateChange?: (next: ChatSessionState) => void;
+  onResetChat?: () => void;
 }
 
 export const EmployeeChatbot = ({
   activeDayNumber,
   activeDayTitle,
-  variant = 'inline'
+  variant = 'inline',
+  messages: controlledMessages,
+  sessionState: controlledSessionState,
+  onMessagesChange,
+  onSessionStateChange,
+  onResetChat
 }: EmployeeChatbotProps) => {
   const [isOpen, setIsOpen] = useState(variant === 'inline');
   const [input, setInput] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [sessionState, setSessionState] = useState<ChatSessionState>({
+  const [localSessionState, setLocalSessionState] = useState<ChatSessionState>({
     activeTopicId: null,
     stepIndex: 0,
     selectedSubBranch: null
   });
-  const [messages, setMessages] = useState<ChatMessage[]>(() =>
-    createInitialMessages(activeDayNumber, activeDayTitle)
+  const [localMessages, setLocalMessages] = useState<ChatMessage[]>(() =>
+    createInitialChatMessages(activeDayNumber, activeDayTitle)
   );
-  const endRef = useRef<HTMLDivElement | null>(null);
+  const feedRef = useRef<HTMLDivElement | null>(null);
+
+  const messages = controlledMessages ?? localMessages;
+  const sessionState = controlledSessionState ?? localSessionState;
+  const updateMessages = onMessagesChange ?? setLocalMessages;
+  const updateSessionState = onSessionStateChange ?? setLocalSessionState;
 
   useEffect(() => {
-    if (isOpen) {
-      endRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (isOpen && feedRef.current) {
+      feedRef.current.scrollTop = feedRef.current.scrollHeight;
     }
-  }, [messages, isOpen]);
+  }, [messages.length, isOpen]);
 
   const sendMessage = (textToSend: string) => {
     const trimmed = textToSend.trim();
@@ -97,8 +80,8 @@ export const EmployeeChatbot = ({
       botResponse: reply
     };
 
-    setSessionState(reply.nextState);
-    setMessages((prev) => [...prev, userMsg, botMsg]);
+    updateSessionState(reply.nextState);
+    updateMessages((prev) => [...prev, userMsg, botMsg]);
     setInput('');
   };
 
@@ -109,8 +92,12 @@ export const EmployeeChatbot = ({
   };
 
   const handleReset = () => {
-    setSessionState({ activeTopicId: null, stepIndex: 0, selectedSubBranch: null });
-    setMessages(createInitialMessages(activeDayNumber, activeDayTitle));
+    if (onResetChat) {
+      onResetChat();
+      return;
+    }
+    updateSessionState({ activeTopicId: null, stepIndex: 0, selectedSubBranch: null });
+    updateMessages(() => createInitialChatMessages(activeDayNumber, activeDayTitle));
   };
 
   if (variant === 'floating' && !isOpen) {
@@ -179,7 +166,7 @@ export const EmployeeChatbot = ({
       </div>
 
       {/* Chat Messages Scroll Feed */}
-      <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 bg-slate-50">
+      <div ref={feedRef} className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 bg-slate-50">
         {messages.map((m) => {
           if (m.sender === 'user') {
             return (
@@ -287,7 +274,6 @@ export const EmployeeChatbot = ({
             </div>
           );
         })}
-        <div ref={endRef} />
       </div>
 
       {/* Input Form */}

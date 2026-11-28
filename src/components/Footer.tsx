@@ -6,11 +6,12 @@ interface FooterProps {
   onOpenPolicy: (policy: Exclude<LegalPolicyType, null>) => void;
   onSelectState: (code: string) => void;
   onOpenAcademy: () => void;
+  onNavigateSection: (hashId?: string) => void;
 }
 
 const COPYRIGHT_YEAR = new Date().getFullYear();
 
-export const Footer = ({ onOpenConsultation, onOpenPolicy, onSelectState, onOpenAcademy }: FooterProps) => {
+export const Footer = ({ onOpenConsultation, onOpenPolicy, onSelectState, onOpenAcademy, onNavigateSection }: FooterProps) => {
   return (
     <footer className="bg-[#0A1C37] text-slate-300 text-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
@@ -115,11 +116,11 @@ export const Footer = ({ onOpenConsultation, onOpenPolicy, onSelectState, onOpen
               Quick Links
             </h4>
             <ul className="space-y-2 text-xs text-slate-400">
-              <li><a href="#" className="hover:text-white transition-colors">Home</a></li>
-              <li><a href="#why-us" className="hover:text-white transition-colors">About Us</a></li>
-              <li><a href="#pan-india-compliance" className="hover:text-white transition-colors">Pan-India State Directory</a></li>
-              <li><a href="#cost-estimator" className="hover:text-white transition-colors">Fee & Stamp Duty Calculator</a></li>
-              <li><a href="#faq" className="hover:text-white transition-colors">FAQs</a></li>
+              <li><a href="/" onClick={(e) => { e.preventDefault(); onNavigateSection(); }} className="hover:text-white transition-colors">Home</a></li>
+              <li><a href="#why-us" onClick={(e) => { e.preventDefault(); onNavigateSection('why-us'); }} className="hover:text-white transition-colors">About Us</a></li>
+              <li><a href="#pan-india-compliance" onClick={(e) => { e.preventDefault(); onNavigateSection('pan-india-compliance'); }} className="hover:text-white transition-colors">Pan-India State Directory</a></li>
+              <li><a href="#cost-estimator" onClick={(e) => { e.preventDefault(); onNavigateSection('cost-estimator'); }} className="hover:text-white transition-colors">Fee & Stamp Duty Calculator</a></li>
+              <li><a href="#faq" onClick={(e) => { e.preventDefault(); onNavigateSection('faq'); }} className="hover:text-white transition-colors">FAQs</a></li>
               <li>
                 <a
                   href="/academy"

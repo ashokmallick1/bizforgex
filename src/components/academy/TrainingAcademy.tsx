@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import {
   GraduationCap,
   Lock,
@@ -20,15 +20,23 @@ import {
   MessageSquareText,
   Copy,
   Check,
-  Wrench
+  Wrench,
+  Search,
+  RotateCcw
 } from 'lucide-react';
-import { Player } from '@remotion/player';
-import { BizforgexLessonVideo } from '../../remotion/BizforgexLessonVideo';
-import { BizforgexClientPlaybookVideo } from '../../remotion/BizforgexClientPlaybookVideo';
 import { ACADEMY_MODULES, ISO_STANDARDS_MATRIX } from '../../data/academyData';
 import { DAY_CLIENT_PLAYBOOKS } from '../../data/academyPlaybooks';
+import {
+  createInitialChatMessages,
+  type ChatMessage,
+  type ChatSessionState
+} from '../../data/chatbotKnowledge';
 import { TrainingSimulators } from './TrainingSimulators';
 import { EmployeeChatbot } from './EmployeeChatbot';
+
+const AcademyRemotionPlayer = lazy(() =>
+  import('./AcademyRemotionPlayer').then((m) => ({ default: m.AcademyRemotionPlayer }))
+);
 
 interface TrainingAcademyProps {
   onExitAcademy: () => void;
@@ -62,11 +70,57 @@ export const TrainingAcademy = ({ onExitAcademy }: TrainingAcademyProps) => {
   const [activeTab, setActiveTab] = useState<'theory' | 'simulator' | 'playbook' | 'references' | 'chatbot'>('theory');
   const [remotionMode, setRemotionMode] = useState<'sop' | 'client'>('sop');
   const [copiedScriptKey, setCopiedScriptKey] = useState<string | null>(null);
+  const [curriculumSearch, setCurriculumSearch] = useState('');
   const [passedDays, setPassedDays] = useState<number[]>(loadPassedDays);
   const [downloadedNote, setDownloadedNote] = useState<string | null>(null);
 
   const activeModule = ACADEMY_MODULES.find((m) => m.day === activeDayNum) || ACADEMY_MODULES[0];
   const activePlaybook = DAY_CLIENT_PLAYBOOKS.find((p) => p.day === activeDayNum) || DAY_CLIENT_PLAYBOOKS[0];
+
+  const [chatSessionState, setChatSessionState] = useState<ChatSessionState>({
+    activeTopicId: null,
+    stepIndex: 0,
+    selectedSubBranch: null
+  });
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>(() =>
+    createInitialChatMessages(activeModule.day, activeModule.title)
+  );
+
+  const handleResetChat = () => {
+    setChatSessionState({ activeTopicId: null, stepIndex: 0, selectedSubBranch: null });
+    setChatMessages(createInitialChatMessages(activeModule.day, activeModule.title));
+  };
+
+  const filteredModules = ACADEMY_MODULES.filter((mod) => {
+    const q = curriculumSearch.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      mod.title.toLowerCase().includes(q) ||
+      mod.track.toLowerCase().includes(q) ||
+      mod.summary.toLowerCase().includes(q) ||
+      mod.code.toLowerCase().includes(q)
+    );
+  });
+
+  const handleResetProgress = () => {
+    setPassedDays([]);
+    try {
+      localStorage.removeItem(STORAGE_PROGRESS_KEY);
+    } catch {
+      // Ignore storage error
+    }
+  };
+
+  const handleDownloadCertificate = () => {
+    const certHtml = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Bizforgex Readiness Certificate — ${employeeId}</title><style>body{font-family:system-ui,sans-serif;background:#f8fafc;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0;padding:24px}.card{background:#fff;border:8px double #027d9b;max-width:780px;width:100%;padding:48px;border-radius:16px;text-align:center;color:#0a1c37}h1{font-size:32px;margin:12px 0}.badge{display:inline-block;background:#0a1c37;color:#38bdf8;padding:6px 18px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}.emp{font-size:28px;font-weight:900;color:#027d9b;margin:18px 0}.meta{font-size:13px;color:#475569;margin-top:24px;border-top:1px solid #e2e8f0;padding-top:16px}</style></head><body><div class="card"><div class="badge">Bizforgex Operations Academy</div><h1>Certificate of Operations Readiness</h1><p>This certifies that Operations Trainee ID</p><div class="emp">${employeeId}</div><p>has completed all <strong>80 Curriculum Hours</strong> (30h SOP Theory + 50h Live Portal Simulator Labs across Days 1–10: MCA V3 SPICe+, LLP Form 3, Odisha ELBO &amp; WB Electrical Licensing, GST REG-01/03, Trademark TM-A, ISO/BIS/CE, FSSAI FoSCoS, SPCB/DGFT IEC &amp; Annual ROC Filings).</p><div class="meta">Issued Date: ${new Date().toISOString().slice(0, 10)} • Status: Cleared for Live Client Delivery</div></div></body></html>`;
+    const blob = new Blob([certHtml], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `bizforgex-readiness-certificate-${employeeId.toLowerCase()}.html`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   const handleCopyPlaybook = (key: string, text: string) => {
     navigator.clipboard?.writeText(text).catch(() => {});
@@ -262,7 +316,20 @@ export const TrainingAcademy = ({ onExitAcademy }: TrainingAcademyProps) => {
               </div>
               <div className="flex items-center justify-between text-[11px] text-slate-300 pt-1">
                 <span>Labs Passed: <strong>{passedDays.length}/10</strong></span>
-                <span>Hours: <strong>{totalTheoryDone}h</strong> Theory / <strong>{totalLabDone}h</strong> Lab</span>
+                <div className="flex items-center space-x-2">
+                  <span>Hours: <strong>{totalTheoryDone}h</strong> / <strong>{totalLabDone}h</strong></span>
+                  {passedDays.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={handleResetProgress}
+                      className="inline-flex items-center space-x-1 text-slate-400 hover:text-amber-300 cursor-pointer"
+                      title="Reset simulator lab progress"
+                    >
+                      <RotateCcw className="w-3 h-3" />
+                      <span>Reset</span>
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
           </div>
@@ -276,25 +343,64 @@ export const TrainingAcademy = ({ onExitAcademy }: TrainingAcademyProps) => {
                   <p className="text-xs text-emerald-200">Trainee {employeeId} has completed all 80 curriculum hours and cleared all 10 compliance portal simulators.</p>
                 </div>
               </div>
-              <span className="px-4 py-1.5 rounded-xl bg-emerald-500 text-slate-900 font-black text-xs uppercase tracking-wider">
-                Cleared for Live Clients
-              </span>
+              <button
+                type="button"
+                onClick={handleDownloadCertificate}
+                className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-black text-xs uppercase tracking-wider cursor-pointer"
+              >
+                <Download className="w-4 h-4" />
+                <span>Download Certificate</span>
+              </button>
             </div>
           )}
+        </div>
+
+        {/* Mobile Compact Horizontal Day Picker */}
+        <div className="flex lg:hidden overflow-x-auto gap-2 pb-1">
+          {ACADEMY_MODULES.map((mod) => {
+            const isDone = passedDays.includes(mod.day);
+            const isActive = activeDayNum === mod.day;
+            return (
+              <button
+                key={mod.day}
+                type="button"
+                onClick={() => { setActiveDayNum(mod.day); setActiveTab('theory'); }}
+                className={`flex-shrink-0 px-3.5 py-2 rounded-xl border text-xs font-bold flex items-center space-x-1.5 cursor-pointer ${
+                  isActive
+                    ? 'bg-[#0A1C37] text-white border-[#0A1C37]'
+                    : 'bg-white text-slate-700 border-slate-200'
+                }`}
+              >
+                <span>Day {mod.day}</span>
+                {isDone && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />}
+              </button>
+            );
+          })}
         </div>
 
         {/* Main Workspace Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           
-          {/* Left Day-by-Day Sidebar */}
-          <aside className="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-2">
+          {/* Left Day-by-Day Sidebar (Desktop) */}
+          <aside className="hidden lg:block lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3 lg:sticky lg:top-24">
             <div className="px-2 pb-2 border-b border-slate-100 flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-500">10-Day Training Plan</span>
               <span className="text-[11px] font-bold text-[#027D9B]">8 Hrs / Day</span>
             </div>
 
-            <div className="space-y-1.5 max-h-[650px] overflow-y-auto pr-1">
-              {ACADEMY_MODULES.map((mod) => {
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={curriculumSearch}
+                onChange={(e) => setCurriculumSearch(e.target.value)}
+                placeholder="Search day topic (e.g. ELBO, GST, ISO)..."
+                className="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:ring-2 focus:ring-[#027D9B] outline-none"
+              />
+            </div>
+
+            <div className="space-y-1.5 max-h-[600px] overflow-y-auto pr-1">
+              {filteredModules.map((mod) => {
                 const isDone = passedDays.includes(mod.day);
                 const isActive = activeDayNum === mod.day;
                 return (
@@ -423,31 +529,19 @@ export const TrainingAcademy = ({ onExitAcademy }: TrainingAcademyProps) => {
                     </div>
                   </div>
                   <div className="rounded-xl overflow-hidden border border-slate-800 bg-[#0A1C37]">
-                    {remotionMode === 'sop' ? (
-                      <Player
-                        key={`sop-${activeModule.day}`}
-                        component={BizforgexLessonVideo}
-                        inputProps={{ module: activeModule }}
-                        durationInFrames={720}
-                        compositionWidth={1280}
-                        compositionHeight={720}
-                        fps={30}
-                        controls
-                        style={{ width: '100%', aspectRatio: '16 / 9' }}
+                    <Suspense
+                      fallback={
+                        <div className="w-full aspect-video flex items-center justify-center text-xs text-sky-300 font-semibold">
+                          Loading interactive Remotion player...
+                        </div>
+                      }
+                    >
+                      <AcademyRemotionPlayer
+                        mode={remotionMode}
+                        module={activeModule}
+                        playbook={activePlaybook}
                       />
-                    ) : (
-                      <Player
-                        key={`client-${activeModule.day}`}
-                        component={BizforgexClientPlaybookVideo}
-                        inputProps={{ module: activeModule, playbook: activePlaybook }}
-                        durationInFrames={720}
-                        compositionWidth={1280}
-                        compositionHeight={720}
-                        fps={30}
-                        controls
-                        style={{ width: '100%', aspectRatio: '16 / 9' }}
-                      />
-                    )}
+                    </Suspense>
                   </div>
                 </div>
 
@@ -877,6 +971,11 @@ export const TrainingAcademy = ({ onExitAcademy }: TrainingAcademyProps) => {
                 activeDayNumber={activeModule.day}
                 activeDayTitle={activeModule.title}
                 variant="inline"
+                messages={chatMessages}
+                sessionState={chatSessionState}
+                onMessagesChange={setChatMessages}
+                onSessionStateChange={setChatSessionState}
+                onResetChat={handleResetChat}
               />
             )}
 
@@ -892,6 +991,11 @@ export const TrainingAcademy = ({ onExitAcademy }: TrainingAcademyProps) => {
           activeDayNumber={activeModule.day}
           activeDayTitle={activeModule.title}
           variant="floating"
+          messages={chatMessages}
+          sessionState={chatSessionState}
+          onMessagesChange={setChatMessages}
+          onSessionStateChange={setChatSessionState}
+          onResetChat={handleResetChat}
         />
       )}
     </section>

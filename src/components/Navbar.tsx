@@ -89,7 +89,13 @@ export const Navbar = ({
           <button
             type="button"
             className="flex items-center space-x-2.5 sm:space-x-3 cursor-pointer text-left min-w-0 lg:flex-shrink-0"
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            onClick={() => {
+              if (isAcademyActive) {
+                onGoHome();
+              } else {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }
+            }}
           >
             <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-[#0A1C37] via-[#027D9B] to-sky-500 flex items-center justify-center text-white font-black text-lg sm:text-xl shadow-md flex-shrink-0">
               B

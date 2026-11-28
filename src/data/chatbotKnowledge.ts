@@ -40,6 +40,41 @@ export interface BotTurnResponse {
   nextState: ChatSessionState;
 }
 
+export interface ChatMessage {
+  id: string;
+  sender: 'bot' | 'user';
+  text?: string;
+  botResponse?: BotTurnResponse;
+}
+
+export function createInitialChatMessages(day: number, title: string): ChatMessage[] {
+  return [
+    {
+      id: 'welcome-bot',
+      sender: 'bot',
+      botResponse: {
+        heading: 'Bizforgex Internal SOP Copilot (Zero-Google Assistant)',
+        badge: 'Iterative Multi-Step Guidance Ready',
+        bodyParagraphs: [
+          `Hi! I know every Bizforgex workflow (Days 1–10), Odisha ELBO & West Bengal Electrical rules, GST REG-03 replies, ISO/BIS standards, Missing Electricity Bill workarounds, State Stamp Duties, GeM/Startup/NGO setup, and Client Enquiry -> Document -> Payment scripts.`,
+          `Ask any question in plain English — and type "Next step" or tap follow-up chips to walk through the complete SOP iteratively.`
+        ],
+        quickReplies: [
+          `Walk me through Day ${day}: ${title.split(':')[0].slice(0, 32)}`,
+          'How to respond to a customer enquiry?',
+          'How to ask for documents & reject blurry files?',
+          'How to ask for payment & handle objections?',
+          'Electrical Contractor License (Odisha vs WB)',
+          'What if client has no electricity bill?',
+          'Odisha vs West Bengal Stamp Duty',
+          'GeM, DPIIT Startup India & Section 8 NGO'
+        ],
+        nextState: { activeTopicId: null, stepIndex: 0, selectedSubBranch: null }
+      }
+    }
+  ];
+}
+
 const CUSTOMER_COMMUNICATION_TOPICS: ChatbotTopic[] = [
   {
     id: 'cust-enquiry',
@@ -222,6 +257,176 @@ const CUSTOMER_COMMUNICATION_TOPICS: ChatbotTopic[] = [
       {
         error: 'Client asks to match ₹999 "cheap agent" price for ISO or Pvt Ltd',
         fix: 'Clarify what cheap agents omit: Non-IAF fake ISO (fails govt tenders), hidden Stamp Duty/DSC charges, or zero post-COI INC-20A/Rule 10A support.'
+      }
+    ]
+  },
+  {
+    id: 'missing-electricity-bill',
+    title: 'Client Missing Electricity Bill / Premises Proof Workarounds (MCA & GST)',
+    category: 'Zero-Google Premises Desk',
+    keywords: [
+      'no electricity bill', 'electricity bill missing', 'utility bill', 'khata', 'property tax',
+      'sale deed', 'landlord bill', 'old bill', 'water bill', 'gas bill', 'coworking', 'virtual office'
+    ],
+    summary:
+      'What to collect when a client does not have an Electricity Bill in their name (e.g., commercial complex, joint family property, newly purchased flat, or coworking hub).',
+    steps: [
+      {
+        title: 'Check Primary Valid Utility Alternatives (<60 Days)',
+        actor: 'Compliance Executive',
+        sla: 'Hour 0–2',
+        guidance:
+          'Under MCA SPICe+ & GST REG-01, valid alternatives to Electricity Bill are: Piped PNG Gas Bill, Municipal Water Bill, Postpaid Landline/Broadband Bill on fixed address, OR latest Municipal Property/Holding Tax Receipt.',
+        watchOut: 'Never accept Mobile Postpaid bills — CRC & GST officers reject mobile numbers for Registered Office.'
+      },
+      {
+        title: 'Match Ownership Chain (Owned vs Rented vs Family Consent)',
+        actor: 'Compliance Executive',
+        sla: 'Same Day',
+        guidance:
+          'If utility bill is in Grandfather/Father/Landlord name: attach Registered Sale Deed/Khata + Landlord Signed Consent Letter/NOC + Landlord PAN/Aadhaar.',
+        watchOut: 'Submitting Consent Letter alone without underlying owner tax/utility bill triggers instant GST REG-03 notice.'
+      },
+      {
+        title: 'Verify Co-Working / Virtual Office Seat Agreements',
+        actor: 'CA / CS Reviewer',
+        sla: 'Pre-Filing',
+        guidance:
+          'For Virtual Offices: attach Coworking GST Certificate + Board Authorization + Desk Service Agreement + Master Premises Utility Bill.',
+        watchOut: 'Verify whether multiple GSTINs on the same coworking suite trigger biometric site check in that ward.'
+      }
+    ],
+    documents: [
+      'Alternative 1: Latest Municipal Holding / Property Tax Receipt',
+      'Alternative 2: Piped Gas / Municipal Water / Fixed Broadband Bill (<60 days)',
+      'Alternative 3: Registered Sale Deed / Index II + Owner NOC + Rent Agreement'
+    ],
+    feeAndPenalties: 'Zero extra govt fee — prevents ₹1,000 MCA RUN loss or 15-day GST REG-03 rejection.',
+    portals: [],
+    clientScripts: [
+      {
+        label: 'No Electricity Bill Alternative Request',
+        text: 'No problem [Client Name]ji! If the electricity meter is shared or unavailable in your name, you can share ANY ONE of these valid govt proofs:\n1. Latest Municipal Holding / Property Tax Receipt\n2. Piped Gas or Municipal Water Bill (<60 days old)\n3. Property Registered Sale Deed / Khata + signed Landlord NOC.\nOur team will format the ownership chain cleanly!'
+      }
+    ],
+    commonErrors: [
+      {
+        error: 'Client sends Mobile Postpaid bill or Airtel Fiber PDF without installation address',
+        fix: 'Ask for Fixed Landline/Broadband bill showing full installation floor & PIN code, or Municipal Tax Receipt.'
+      }
+    ]
+  },
+  {
+    id: 'stamp-duty-states',
+    title: 'State Stamp Duty Comparison (Odisha, West Bengal, Maharashtra, Delhi, Karnataka)',
+    category: 'Zero-Google Fee & Stamp Desk',
+    keywords: [
+      'stamp duty', 'odisha stamp duty', 'west bengal stamp duty', 'authorized capital',
+      'e-moa stamp', 'llp stamp paper', 'roc bench', 'maharashtra', 'delhi', 'karnataka'
+    ],
+    summary:
+      'State-wise Stamp Duty differences directly change Pvt Ltd Incorporation (SPICe+ Part B) & LLP Agreement budgets — check state tier BEFORE quoting fixed prices.',
+    steps: [
+      {
+        title: 'Check Authorized Capital vs State Stamp Schedule',
+        actor: 'Compliance Executive',
+        sla: 'Before Quote',
+        guidance:
+          'Up to ₹1 Lakh / ₹10 Lakh Authorized Capital: Delhi & Odisha keep SPICe+ e-MOA/AOA + Form INC-7/2 stamp duties low (~₹500–₹2,100), whereas West Bengal, Kerala, Punjab & Madhya Pradesh charge significantly higher capital-slab stamp duties!',
+        watchOut: 'Recommending ₹15 Lakh Authorized Capital in West Bengal on Day 1 inflates client stamp duty needlessly; keep initial Authorized Capital at ₹1L–₹5L unless tender/investor requires ₹10L+.'
+      },
+      {
+        title: 'Compute State Non-Judicial Stamp Paper for LLP Form 3 Agreement',
+        actor: 'CA / CS Reviewer',
+        sla: 'Pre-Notary',
+        guidance:
+          'LLP Agreement stamp value follows each state Stamp Act Schedule based on Total Capital Contribution (e.g. Odisha ₹500–₹1,000 for up to ₹1L–₹10L; Maharashtra/Karnataka/WB higher %).',
+        watchOut: 'Buying ₹100 e-Stamp when state requires ₹500+ triggers Form 3 Resubmission or inadequate stamp penalty.'
+      }
+    ],
+    documents: [
+      'Proposed State of Registered Office (Pin Code + ROC Jurisdiction)',
+      'Authorized & Paid-up Capital amount (₹1L / ₹5L / ₹10L / ₹15L)'
+    ],
+    feeAndPenalties:
+      'Always verify exact figure on MCA Fee Calculator (mca.gov.in) after typing State + Authorized Capital before issuing final Proforma.',
+    portals: [
+      {
+        label: 'MCA Official Stamp Duty Calculator',
+        url: 'https://www.mca.gov.in/content/mca/global/en/mca/fee-calculator/fee-calculator.html'
+      }
+    ],
+    clientScripts: [
+      {
+        label: 'Explaining State Stamp Duty Before Quoting',
+        text: 'Quick tip to optimize your Govt fee [Client Name]ji: Starting with ₹1 Lakh Authorized Capital (fully upgradeable anytime later via SH-7) keeps State Stamp Duty lowest in [State], whereas starting at ₹15 Lakhs adds extra State Stamp Challan charges.'
+      }
+    ],
+    commonErrors: [
+      {
+        error: 'Quoting flat ₹6,999 "All-Inclusive Pvt Ltd" in West Bengal / Kerala for ₹15L Capital',
+        fix: 'Quote Statutory State Stamp Duty at actuals verified on MCA Fee Calculator.'
+      }
+    ]
+  },
+  {
+    id: 'gem-startup-ngo',
+    title: 'GeM Portal Seller, DPIIT Startup India, Section 8 NGO & EPFO/ESIC SOP',
+    category: 'Government & Growth Registrations',
+    keywords: [
+      'gem', 'gem portal', 'startup india', 'dpiit', '80-iac', 'section 8', 'ngo', '12a', '80g',
+      'darpan', 'epfo', 'esic', 'pf', 'shram suvidha', 'tender registration'
+    ],
+    summary:
+      'Execution steps for high-demand tender & funding registrations: GeM Seller Account (Caution Money + OEM), DPIIT Startup Recognition, Section 8 NGO (INC-12), and EPFO/ESIC.',
+    steps: [
+      {
+        title: 'GeM Portal Seller Account (gem.gov.in)',
+        actor: 'Compliance Executive',
+        sla: '2–3 Days',
+        guidance:
+          'Verify Authorized Signatory Aadhaar-linked Mobile + Company PAN + ITR (or Startup exemption) + Cancelled Cheque + Udyam -> Complete Seller profile (100%) + deposit GeM Caution Money tier to bid on Govt tenders.',
+        watchOut: 'Contractors with Udyam & Startup India get EMD exemption in major GeM bids!'
+      },
+      {
+        title: 'DPIIT Startup India Recognition (startupindia.gov.in)',
+        actor: 'Compliance Executive',
+        sla: '3–7 Days',
+        guidance:
+          'Eligible ONLY for Pvt Ltd, LLP, or Registered Partnership (<10 yrs old, turnover <₹100 Cr, innovative/scalable model). Draft clear Innovation Write-up + Pitch Deck (PDF) -> Submit on NSWS/Startup India portal.',
+        watchOut: 'Proprietorships are NOT eligible for DPIIT Recognition! Upgrade proprietorship to Pvt Ltd/LLP first.'
+      },
+      {
+        title: 'Section 8 NGO + Darpan + 12A / 80G Tax Exemptions',
+        actor: 'CA / CS Reviewer',
+        sla: '10–18 Days',
+        guidance:
+          'Reserve unique NGO name (Suffix like Foundation / Council / Association) -> Draft Charitable Objects (INC-13 MOA) -> Submit SPICe+ (INC-12 license inbuilt) -> Apply NITI Aayog NGO Darpan + Form 10A (12A & 80G).',
+        watchOut: 'Profits/Surplus cannot be distributed as dividends; minimum 2 Directors mandatory.'
+      }
+    ],
+    documents: [
+      'GeM: PAN, Aadhaar, Cancelled Cheque, Udyam, 3-yr ITR (if non-startup)',
+      'DPIIT Startup: COI/LLPIN + 1-page Innovation Pitch Deck + Website/Product snapshots',
+      'EPFO/ESIC: Auto-allotted in AGILE-PRO-S during incorporation or separately on Shram Suvidha (mandatory >=20 employees for EPF, >=10 for ESIC)'
+    ],
+    feeAndPenalties:
+      'GeM Portal Caution Money (₹5,000 to ₹25,000 refundable deposit held in buyer/seller GeM wallet depending on turnover) | DPIIT Startup Recognition Govt Fee = ₹0.',
+    portals: [
+      { label: 'GeM Official Portal', url: 'https://gem.gov.in/' },
+      { label: 'Startup India Portal', url: 'https://www.startupindia.gov.in/' },
+      { label: 'Shram Suvidha (EPFO/ESIC)', url: 'https://shramsuvidha.gov.in/' }
+    ],
+    clientScripts: [
+      {
+        label: 'Pitching Udyam + DPIIT + GeM Bundle to Startups',
+        text: 'Namaste [Client Name]ji! Since you want to bid on Govt tenders & claim 50% Trademark discount, we can bundle: (1) Udyam MSME (Zero govt fee), (2) DPIIT Startup Recognition (Tax & EMD benefits), and (3) GeM Seller Profile Setup cleanly within 5–7 days!'
+      }
+    ],
+    commonErrors: [
+      {
+        error: 'Client tries applying DPIIT Startup Recognition on a Sole Proprietorship',
+        fix: 'DPIIT rules strictly restrict recognition to Pvt Ltd, LLP, or Registered Partnership.'
       }
     ]
   }
